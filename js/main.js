@@ -1,4 +1,5 @@
 import { h, icon, toast, dialog, $, fmtTime } from './util.js';
+import { APP_VERSION } from './version.js';
 import { applyTheme } from './theme.js';
 applyTheme();
 import * as db from './db.js';
@@ -160,7 +161,7 @@ async function setupGate() {
       resolve('local');
     };
     card.append(...[
-      h('h1', null, 'MY AIDE'),
+      h('h1', null, 'MY AIDE', h('small', { class: 'ver-tag' }, 'v' + APP_VERSION)),
       h('p', { class: 'lead' }, '처음 한 번만 저장 위치를 정합니다. 다음부터는 비밀번호만 입력하면 됩니다.'),
       !native.available && !clientId() ? h('label', { class: 'field' }, 'Google 클라이언트 ID (설정 가이드 참고)', idInput) : null,
       h('button', { class: 'choice', onclick: () => start('drive') },
@@ -255,7 +256,7 @@ async function licenseGate() {
 }
 
 function gate(...children) {
-  app.replaceChildren(h('div', { class: 'gate' }, h('div', { class: 'gate-card' }, h('h1', null, 'MY AIDE'), ...children)));
+  app.replaceChildren(h('div', { class: 'gate' }, h('div', { class: 'gate-card' }, h('h1', null, 'MY AIDE', h('small', { class: 'ver-tag' }, 'v' + APP_VERSION)), ...children)));
 }
 
 function loginScreen() {
@@ -402,7 +403,7 @@ function renderShell() {
   const canCapture = native.available || !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia);
   const captureBtn = canCapture ? h('button', { class: 'capture-btn', onclick: () => import('./capture.js').then(m => m.startCapture()),
     title: native.available ? '드래그해서 캡처 · Ctrl+Shift+F10 (모든 모니터 Ctrl+Shift+F11)' : '드래그해서 캡처' }, icon('capture'), '화면 캡처') : null;
-  const rail = h('aside', { class: 'rail' }, h('div', { class: 'brand' }, h('img', { src: 'icons/icon.svg', alt: '' }), h('span', { class: 'grow' }, 'MY AIDE'), topActs), captureBtn, nav, foot);
+  const rail = h('aside', { class: 'rail' }, h('div', { class: 'brand' }, h('img', { src: 'icons/icon.svg', alt: '' }), h('span', { class: 'grow' }, 'MY AIDE', h('small', { class: 'ver-tag', title: 'MY AIDE 버전' }, 'v' + APP_VERSION)), topActs), captureBtn, nav, foot);
   const view = h('main', { class: 'main', id: 'main' });
   const bar = h('nav', { class: 'mobile-bar', 'aria-label': '메뉴' });
   const mPill = h('button', { class: 'sync-pill mobile-pill', onclick: onPill }, h('span', { class: 'dot' }), h('span', { class: 'txt' }));
@@ -458,7 +459,7 @@ async function onPill() {
 async function moreSheet() {
   const tabs = (isPhone() ? phoneTabs() : visibleTabs()).concat(FIXED);
   await dialog({
-    title: '전체 메뉴',
+    title: `전체 메뉴 · MY AIDE v${APP_VERSION}`,
     body: h('div', { class: 'nav' }, h('div', { class: 'row', style: { justifyContent: 'flex-end', marginBottom: '4px' } },
         h('button', { class: 'btn small', onclick: e => { e.target.closest('dialog').close(); lockNow(); } }, icon('lock'), '잠그기')), GROUPS.map(g => {
       const items = tabs.filter(t => t.group === g.key);
@@ -535,5 +536,5 @@ async function maybeAutoBackup() {
 
 boot().catch(e => {
   console.error(e);
-  app.replaceChildren(h('div', { class: 'gate' }, h('div', { class: 'gate-card' }, h('h1', null, 'MY AIDE'), h('p', { class: 'error' }, '시작하지 못했습니다: ' + e.message))));
+  app.replaceChildren(h('div', { class: 'gate' }, h('div', { class: 'gate-card' }, h('h1', null, 'MY AIDE', h('small', { class: 'ver-tag' }, 'v' + APP_VERSION)), h('p', { class: 'error' }, '시작하지 못했습니다: ' + e.message))));
 });

@@ -1513,3 +1513,8 @@ mark.priv-tag { background: var(--pen-soft); color: var(--pen); border-radius: 4
 .spinner { width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--rule); border-top-color: #E8743B; animation: hp-spin .9s linear infinite; }
 @keyframes hp-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 3s; } }
+
+/* 'MY AIDE' 옆 버전 표시 */
+.ver-tag { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: var(--fog); color: var(--ink-3); font-size: 11px; font-weight: 600; letter-spacing: 0; vertical-align: middle; -webkit-text-fill-color: currentColor; background-clip: border-box; -webkit-background-clip: border-box; }
+.gate-card h1 .ver-tag { font-size: 12px; }
+.ph-head h1 .ver-tag { font-size: 12px; }

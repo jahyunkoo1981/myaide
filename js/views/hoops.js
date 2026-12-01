@@ -434,6 +434,7 @@ export async function mount(root, ctx) {
         nv.syncNaver({ quiet: true });
       }
     } catch { }
+    await saveCfg({ kakaoSeen: {} });   // 처음부터 다시 정리할 수 있게
     toast(`지웠습니다 (농구 ${junk.length}개, 달력 ${sched.length}개)`);
   }
 
@@ -453,11 +454,18 @@ export async function mount(root, ctx) {
       room = nameIn.value.trim() || room;
       await saveCfg({ rooms: [...rooms, room] });
     }
-    const seen = (cfg.kakaoSeen || {})[room] || 0;
+    // '어디까지 읽었는지'는 AI로 정리해 저장한 적이 있을 때만 씀 (예전 방식으로 넣고 지운 경우는 처음부터)
+    let seen = all.some(r => r.room === room && r.reviewed) ? ((cfg.kakaoSeen || {})[room] || 0) : 0;
     const newest = Math.max(seen, ...parsed.msgs.map(m => m.ts));
     const AI = await import('../hoopsai.js');
-    const tr = AI.transcript(parsed.msgs, seen);
-    if (!tr.count) { toast('지난번 이후 새 농구 글이 없습니다'); return; }
+    let tr = AI.transcript(parsed.msgs, seen);
+    if (!tr.count && seen) {
+      const again = await dialog({ title: '새 농구 글이 없습니다', body: [h('p', null, `이 대화방은 ${new Date(seen).toLocaleString('ko-KR')}까지 정리했습니다. 이 파일에는 그 뒤 새 글이 없어요.`)],
+        actions: [{ label: '닫기', value: false }, { label: '처음부터 다시 정리', kind: 'primary', value: true }] });
+      if (!again) return;
+      seen = 0; tr = AI.transcript(parsed.msgs, 0);
+    }
+    if (!tr.count) { toast('농구 관련 글을 찾지 못했습니다', 'err'); return; }
     // 1) AI가 정리 (금액·보낼 내용은 다음 확인 창에서 보여 줌)
     const busy = h('div', { class: 'hp-busy' }, h('div', { class: 'spinner' }), h('p', null, `AI가 카톡 글 ${tr.count}개를 읽고 대회·경기 일정을 정리하고 있어요…`), h('small', { class: 'muted' }, '보통 20초~1분 걸립니다.'));
     let result;

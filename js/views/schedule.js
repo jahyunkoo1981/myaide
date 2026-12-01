@@ -100,6 +100,7 @@ export async function mount(root, ctx) {
           } catch (e) { calBox.replaceChildren(h('p', { class: 'error' }, e.message)); }
           return false;
         } } : null,
+        native.available ? { label: '닫기', value: 'close' } : null,
         native.available ? { label: '지금 동기화', kind: 'primary', value: 'now', run: async () => { msg.textContent = '동기화 중…'; try { const s2 = await naver.syncNaver(); msg.textContent = s2 ? '완료 — ' + stats(s2) : '로그인 후 다시 시도해 주세요.'; } catch (e) { msg.textContent = e.message; } diagEl.textContent = diagText((await naver.getState()).lastDiag); return false; } } : { label: '닫기' }].filter(Boolean) });
       if (r === 'off' && await confirmBox('네이버 연동을 끌까요? 이미 가져온 일정은 MY AIDE에 그대로 남습니다.', '끄기')) { await db.put('settings', 'naver', { ...(await naver.getState()), enabled: false, map: {} }); await vault.setSecret('naver', ''); toast('네이버 연동을 껐습니다'); }
       if (r === 'force') { await db.put('settings', 'naver', { ...(await naver.getState()), allowMassDelete: true }); naver.syncNaver().then(() => toast('동기화했습니다')).catch(e => toast(e.message, 'err')); }

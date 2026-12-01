@@ -1,5 +1,6 @@
 // 폰 홈: 큼지막한 타일. 폰 메뉴(설정 › 폰 메뉴)에서 고른 메뉴만, 고른 순서대로.
 import { h, icon, today, won, dialog, WEEK } from '../util.js';
+import { APP_VERSION } from '../version.js';
 import * as db from '../db.js';
 import { TABS, prefs, prefsEvents } from '../prefs.js';
 import { phoneMenuEditor } from './phonemenu.js';
@@ -11,7 +12,7 @@ const SUB = {
   aide: async () => '무엇이든 물어보기',
   meetings: async () => '녹음·회의록',
   notes: async () => { const n = (await db.all('notes')).length; return n ? `메모 ${n}개` : '메모 쓰기'; },
-  media: async () => '사진·동영상 보기',
+  media: async () => '사진보관함 보기',
   mindmap: async () => '생각 정리'
 };
 
@@ -38,7 +39,7 @@ export async function mount(root, ctx) {
     await dialog({ title: '폰 메뉴 고르기', body: ed.el, actions: [{ label: '취소' }, { label: '저장', kind: 'primary', run: async () => (await ed.save()) ? true : false }] });
   };
   root.append(h('div', { class: 'ph' },
-    h('div', { class: 'ph-head' }, h('div', null, h('div', { class: 'ph-date' }, `${d.getMonth() + 1}월 ${d.getDate()}일 ${WEEK[d.getDay()]}요일`), h('h1', null, 'MY AIDE')),
+    h('div', { class: 'ph-head' }, h('div', null, h('div', { class: 'ph-date' }, `${d.getMonth() + 1}월 ${d.getDate()}일 ${WEEK[d.getDay()]}요일`), h('h1', null, 'MY AIDE', h('small', { class: 'ver-tag' }, 'v' + APP_VERSION))),
       h('button', { class: 'ph-edit', onclick: edit }, '메뉴 고르기')),
     grid, camIn));
   draw();
