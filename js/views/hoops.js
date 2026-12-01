@@ -1,6 +1,7 @@
 // 농구: 아이 농구 일정·경기 결과·대회·대진표·기록지·사진·영상·기사, 카톡 대화방에서 일정 가져오기
 import { h, uid, today, parseYmd, ymd, WEEK, pad2, dialog, confirmBox, toast, shrinkImage } from '../util.js';
 import * as db from '../db.js';
+import * as HX from '../hoopsimport.js';
 
 const COL = 'hoops';
 const KINDS = ['경기', '대회', '연습', '기타'];
@@ -11,7 +12,14 @@ const dayDiff = s => Math.round((parseYmd(s) - parseYmd(today())) / 864e5);
 const dday = s => { const n = dayDiff(s); return n === 0 ? '오늘' : n > 0 ? `D-${n}` : `${-n}일 전`; };
 const fmtDate = s => { const d = parseYmd(s); return `${d.getMonth() + 1}월 ${d.getDate()}일 (${WEEK[d.getDay()]})`; };
 const mapUrl = q => 'https://map.naver.com/p/search/' + encodeURIComponent(q);
-const resultOf = g => g.us != null && g.them != null && g.us !== '' && g.them !== '' ? (+g.us > +g.them ? '승' : +g.us < +g.them ? '패' : '무') : '';
+const hasScore = g => g.us != null && g.them != null && g.us !== '' && g.them !== '';
+const resultOf = g => hasScore(g) ? (+g.us > +g.them ? '승' : +g.us < +g.them ? '패' : '무') : (/^(승|패|무)/.test(g.result || '') ? g.result.slice(0, 1) : '');
+const scoreTxt = g => hasScore(g) ? `${g.us}:${g.them}` : '';
+const won = n => (+n || 0).toLocaleString('ko-KR') + '원';
+const man = n => { n = +n || 0; return n >= 10000 ? (Math.round(n / 1000) / 10).toLocaleString('ko-KR') + '만원' : won(n); };
+const openUrl = (e, u) => { e.stopPropagation(); e.preventDefault(); window.open(u, '_blank', 'noopener'); };
+// 사진·동영상 올리기 진행 상태 (화면을 옮겨도 계속 올림)
+const UP = { total: 0, done: 0, skipped: 0, failed: 0, bytes: 0, sent: 0, running: false, el: null, errors: [] };
 
 export async function mount(root, ctx) {
   let tab = (ctx.param && TABS.some(t => t[0] === ctx.param)) ? ctx.param : 'home';
@@ -69,8 +77,9 @@ export async function mount(root, ctx) {
       h('span', { class: 'hp-main' },
         h('span', { class: 'hp-title' }, g.title || (g.opponent ? `vs ${g.opponent}` : g.type || '경기')),
         h('span', { class: 'hp-meta' }, [g.time, g.place, g.region, g.tourId ? tourName(g.tourId) : g.tourName, g.round].filter(Boolean).join(' · ') || ' '),
-        h('span', { class: 'hp-tags' }, h('i', { class: 'hp-kind' }, g.type || '경기'), g.status === '취소' || g.status === '미정' ? h('i', { class: 'hp-st st-' + g.status }, g.status) : null, st ? h('i', { class: 'hp-stat' }, st) : null, g.src === 'kakao' ? h('i', { class: 'hp-src' }, '카톡') : null)),
-      r ? h('span', { class: 'hp-score r-' + r }, h('b', null, `${g.us}:${g.them}`), h('small', null, r)) : dayDiff(g.date) >= 0 ? h('span', { class: 'hp-dday' }, dday(g.date)) : null);
+        h('span', { class: 'hp-tags' }, h('i', { class: 'hp-kind' }, g.type || '경기'), g.status === '취소' || g.status === '미정' ? h('i', { class: 'hp-st st-' + g.status }, g.status) : null, st ? h('i', { class: 'hp-stat' }, st) : null, g.src === 'kakao' ? h('i', { class: 'hp-src' }, '카톡') : null,
+          g.video ? h('span', { class: 'hp-vid', role: 'link', tabindex: '0', title: '영상 보기', onclick: e => openUrl(e, g.video), onkeydown: e => { if (e.key === 'Enter') openUrl(e, g.video); } }, '▶ 영상') : null)),
+      r ? h('span', { class: 'hp-score r-' + r }, h('b', null, scoreTxt(g) || r), h('small', null, scoreTxt(g) ? r : '')) : dayDiff(g.date) >= 0 ? h('span', { class: 'hp-dday' }, dday(g.date)) : null);
   };
   const tourCard = t => {
     const gs = games().filter(g => g.tourId === t.id);
@@ -80,7 +89,9 @@ export async function mount(root, ctx) {
       h('span', { class: 'hp-main' },
         h('span', { class: 'hp-title' }, t.name),
         h('span', { class: 'hp-meta' }, [t.start ? (t.end && t.end !== t.start ? `${t.start.slice(5).replace('-', '/')}~${t.end.slice(5).replace('-', '/')}` : t.start.slice(5).replace('-', '/')) : '', t.region, t.venue, t.division].filter(Boolean).join(' · ')),
-        h('span', { class: 'hp-tags' }, gs.length ? h('i', null, `${gs.length}경기 ${w}승 ${l}패`) : null, t.result ? h('i', { class: 'hp-res' }, t.result) : null)),
+        h('span', { class: 'hp-tags' }, gs.length ? h('i', null, `${gs.length}경기 ${w}승 ${l}패`) : null, t.result ? h('i', { class: 'hp-res' }, t.result) : null,
+          t.joined && !/^O/.test(t.joined) ? h('i', { class: 'hp-join' }, t.joined === 'X' ? '불참' : t.joined === '팀' ? '팀 참가' : '참가 미확인') : null,
+          t.cost !== '' && t.cost != null ? h('i', { class: 'hp-cost' }, won(t.cost)) : null)),
       t.start && dayDiff(t.start) >= 0 ? h('span', { class: 'hp-dday' }, dday(t.start)) : null);
   };
   const empty = (text, btnLabel, fn) => h('div', { class: 'hp-empty' }, h('p', null, text), btnLabel ? h('button', { class: 'btn primary', onclick: fn }, btnLabel) : null);
@@ -119,6 +130,7 @@ export async function mount(root, ctx) {
       done.length ? h('section', { class: 'hp-sec' }, h('h3', null, '최근 결과'), h('div', { class: 'hp-list' }, done.slice(0, 3).map(gameCard))) : null,
       upTours.length ? h('section', { class: 'hp-sec' }, h('h3', null, '다가오는 대회'), h('div', { class: 'hp-list' }, upTours.slice(0, 3).map(tourCard))) : null,
       news().length ? h('section', { class: 'hp-sec' }, h('h3', null, '최근 기사·영상'), h('div', { class: 'hp-list' }, news().slice(0, 2).map(newsCard))) : null,
+      !tours().some(t => t.src === 'excel') ? h('div', { class: 'hp-media-bar' }, excelButton(), h('span', { class: 'muted' }, '대회·경기·비용을 정리한 엑셀이 있으면 한 번에 넣을 수 있어요')) : null,
       h('button', { class: 'hp-kakao-cta', onclick: () => { tab = 'kakao'; drawTabs(); draw(); } }, h('b', null, '카톡 대화방에서 일정 가져오기'), h('small', null, cfg.rooms && cfg.rooms.length ? `지정한 방: ${cfg.rooms.join(', ')}` : '농구 공지가 올라오는 방을 지정해 두면 새 글만 골라 정리합니다'))
     ];
   }
@@ -141,7 +153,50 @@ export async function mount(root, ctx) {
 
   function drawTours() {
     const ts = tours();
-    return ts.length ? h('div', { class: 'hp-list' }, ts.map(tourCard)) : empty('대회를 넣으면 대진표·기록지·경기 결과를 대회별로 모아 볼 수 있어요.', '+ 대회 넣기', () => editTour(null));
+    const years = [...new Set(ts.map(t => (t.start || '').slice(0, 4)).filter(Boolean))].sort().reverse();
+    const costOf = y => ts.filter(t => (t.start || '').startsWith(y) && t.cost !== '' && t.cost != null);
+    return [
+      h('div', { class: 'hp-media-bar' }, excelButton(), h('span', { class: 'muted' }, `대회 ${ts.length}개`)),
+      years.some(y => costOf(y).length) ? h('section', { class: 'hp-kpis' }, years.slice(0, 3).map(y => h('div', null, h('b', null, man(costOf(y).reduce((a, t) => a + (+t.cost || 0), 0))), h('small', null, `${y}년 비용 (${costOf(y).length}개 대회)`)))) : null,
+      ts.length ? h('div', { class: 'hp-list' }, ts.map(tourCard)) : empty('대회를 넣으면 대진표·기록지·경기 결과를 대회별로 모아 볼 수 있어요. 엑셀로 정리한 파일이 있으면 ‘엑셀에서 가져오기’로 한 번에 넣을 수 있습니다.', '+ 대회 넣기', () => editTour(null))
+    ];
+  }
+
+  // ---------- 엑셀(대회 정리 파일) 가져오기 ----------
+  function excelButton() {
+    const fileIn = h('input', { type: 'file', accept: '.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', hidden: true, onchange: () => { const f = fileIn.files[0]; fileIn.value = ''; if (f) importExcel(f); } });
+    return h('span', null, h('button', { class: 'btn primary', onclick: () => fileIn.click() }, '엑셀에서 가져오기'), fileIn);
+  }
+  async function importExcel(file) {
+    await load();
+    let data;
+    try { data = HX.fromWorkbook(await HX.readXlsx(file)); } catch (e) { toast('엑셀을 읽지 못했습니다: ' + e.message, 'err'); return; }
+    const { tours: T, games: G, articles: A } = data;
+    if (!T.length && !G.length) { toast('대회·경기 표를 찾지 못했습니다. ‘대회 정리’, ‘경기 일정·결과’ 시트가 있는 파일인지 확인해 주세요.', 'err'); return; }
+    const ids = new Set(all.map(r => r.id));
+    const fresh = [...T, ...G, ...A].filter(r => !ids.has(r.id)).length;
+    const oldKakao = all.filter(r => r.src === 'kakao' && (r.kind === 'game' || r.kind === 'tour'));
+    const oldOther = all.filter(r => !r.src && (r.kind === 'game' || r.kind === 'tour'));
+    const rmKakao = h('input', { type: 'checkbox', checked: oldKakao.length > 0 });
+    const rmOther = h('input', { type: 'checkbox' });
+    const vids = G.filter(g => g.video).length;
+    const ok = await dialog({ title: '엑셀에서 가져오기', body: [
+      h('p', null, `‘${file.name}’에서 찾았습니다.`),
+      h('ul', { class: 'hp-imp' }, h('li', null, `대회 ${T.length}개`), h('li', null, `경기 ${G.length}개 (점수·${cfg.child || '아이'} 기록 포함, 영상 링크 ${vids}개)`), h('li', null, `기사·영상 링크 ${A.length}개`)),
+      h('p', { class: 'hint' }, fresh === T.length + G.length + A.length ? '모두 새로 넣습니다.' : `새 항목 ${fresh}개, 나머지는 예전에 가져온 것을 엑셀 내용으로 바꿉니다.`),
+      oldKakao.length ? h('label', { class: 'check' }, rmKakao, ` 카톡 AI로 넣었던 대회·경기 ${oldKakao.length}개는 지우기 (엑셀과 겹침)`) : null,
+      oldOther.length ? h('label', { class: 'check' }, rmOther, ` 직접 넣은 대회·경기 ${oldOther.length}개도 지우기`) : null,
+      h('p', { class: 'hint' }, '엑셀을 고친 뒤 다시 넣으면 같은 항목은 덮어써서 중복되지 않습니다. 달력에는 넣지 않습니다.')],
+      actions: [{ label: '취소', value: false }, { label: '가져오기', kind: 'primary', value: true }] });
+    if (ok !== true) return;
+    bulk = true;
+    try {
+      const rm = [...(rmKakao.checked ? oldKakao : []), ...(rmOther.checked ? oldOther : [])];
+      for (const r of rm) { if (r.schedId) await db.remove('schedule', r.schedId).catch(() => {}); await db.remove(COL, r.id).catch(() => {}); }
+      for (const r of [...T, ...G, ...A]) { const { id, ...rec } = r; const old = all.find(x => x.id === id); await db.put(COL, id, old && old.schedId ? { ...rec, schedId: old.schedId } : rec); }
+      toast(`가져왔습니다 · 대회 ${T.length} · 경기 ${G.length} · 링크 ${A.length}` + (rm.length ? ` (예전 항목 ${rm.length}개 지움)` : ''));
+    } catch (e) { toast('가져오다 멈췄습니다: ' + e.message, 'err'); }
+    finally { bulk = false; await load(); drawHead(); tab = 'tours'; drawTabs(); draw(); }
   }
 
   function drawStats() {
@@ -160,7 +215,7 @@ export async function mount(root, ctx) {
         h('i', { style: { height: Math.round(((+((g.stats || {}).pts) || 0) / maxPts) * 100) + '%' } }), h('b', null, (g.stats || {}).pts || 0), h('small', null, g.date.slice(5).replace('-', '/')))))) : null,
       gs.length ? h('div', { class: 'hp-table-wrap' }, h('table', { class: 'data hp-table' },
         h('thead', null, h('tr', null, h('th', null, '날짜'), h('th', null, '상대'), h('th', null, '결과'), ...STATS.map(([, l]) => h('th', { class: 'num' }, l.replace('리바운드', '리바').replace('어시스트', '어시').replace('3점슛', '3점'))))),
-        h('tbody', null, gs.map(g => h('tr', { class: 'clickable', onclick: () => editGame(g) }, h('td', null, g.date.slice(5)), h('td', null, g.opponent || g.title || ''), h('td', null, resultOf(g) ? `${resultOf(g)} ${g.us}:${g.them}` : ''),
+        h('tbody', null, gs.map(g => h('tr', { class: 'clickable', onclick: () => editGame(g) }, h('td', null, g.date.slice(5)), h('td', null, g.opponent || g.title || ''), h('td', null, resultOf(g) ? `${resultOf(g)} ${scoreTxt(g)}`.trim() : ''),
           ...STATS.map(([k]) => h('td', { class: 'num' }, (g.stats || {})[k] ?? ''))))),
         h('tfoot', null, h('tr', null, h('td', { colspan: 3 }, '합계'), ...STATS.map(([k]) => h('td', { class: 'num' }, sum(k))))))) : empty(`${sel}년에 기록한 경기가 없습니다.`, null)
     ];
@@ -217,23 +272,109 @@ export async function mount(root, ctx) {
     if (r === 'del' && await confirmBox('이 자료를 삭제할까요?', '삭제', true)) { await db.remove(COL, d.id); toast('삭제했습니다'); }
   }
 
-  // 사진·영상: 사진보관함에서 #농구 테마로 묶인 것
-  async function drawMedia() {
-    const items = (await db.all('media').catch(() => [])).filter(i => (i.themes || []).includes(THEME)).sort((a, b) => (b.taken || '').localeCompare(a.taken || ''));
+  // 사진·영상: 사진보관함에 #농구 테마로 올린 것을 대회별로
+  let mediaCache = [];
+  async function hoopsMedia() { mediaCache = (await db.all('media').catch(() => [])).filter(i => (i.themes || []).includes(THEME)).sort((a, b) => (b.taken || '').localeCompare(a.taken || '')); return mediaCache; }
+  const tourOfItem = it => it.hoopsTour && all.find(r => r.id === it.hoopsTour) || HX.tourForDate(tours(), it.taken);
+  function mediaTiles(list, folder) {
     const grid = h('div', { class: 'hp-media' });
-    const ms = await import('../mediastore.js').catch(() => null);
-    items.slice(0, 120).forEach(it => {
+    import('../mediastore.js').then(ms => list.forEach(it => {
       const img = h('img', { alt: it.name || '', loading: 'lazy' });
-      if (ms && it.thumbId) ms.cachedImage(it.thumbId, 'mt:' + it.id).then(b => { if (b) img.src = URL.createObjectURL(b); }).catch(() => {});
-      grid.append(h('button', { class: 'hp-ph' + (/^video/.test(it.type || '') || it.duration ? ' vid' : ''), onclick: () => ctx.go('media', 'theme:' + THEME) }, img));
-    });
+      if (it.thumbId) ms.cachedImage(it.thumbId, 'mt:' + it.id).then(b => { if (b) img.src = URL.createObjectURL(b); }).catch(() => {});
+      grid.append(h('button', { class: 'hp-ph' + (it.type === 'video' ? ' vid' : ''), title: (it.taken || '').replace('T', ' '), onclick: () => ctx.go('media', ['theme:' + THEME, folder ? 'folder:' + folder : '', 'open:' + it.id].filter(Boolean).join('|')) }, img));
+    })).catch(() => {});
+    return grid;
+  }
+  function tourPhotos(t) {
+    const list = mediaCache.filter(it => (tourOfItem(it) || {}).id === t.id);
+    if (!list.length) return null;
+    const folder = list[0].folder || '';
+    return [h('h3', null, `사진 ${list.filter(i => i.type !== 'video').length} · 동영상 ${list.filter(i => i.type === 'video').length}`), mediaTiles(list.slice(0, 24), folder),
+      list.length > 24 ? h('button', { class: 'btn small', onclick: () => ctx.go('media', 'theme:' + THEME + (folder ? '|folder:' + folder : '')) }, `${list.length}개 모두 보기`) : null];
+  }
+  async function drawMedia() {
+    const items = await hoopsMedia();
+    const dirIn = h('input', { type: 'file', multiple: true, hidden: true, onchange: () => { const fs = [...dirIn.files]; dirIn.value = ''; if (fs.length) uploadMedia(fs); } });
+    dirIn.webkitdirectory = true;
+    const filesIn = h('input', { type: 'file', multiple: true, accept: 'image/*,video/*', hidden: true, onchange: () => { const fs = [...filesIn.files]; filesIn.value = ''; if (fs.length) uploadMedia(fs); } });
+    const groups = new Map();
+    for (const it of items) { const t = tourOfItem(it); const k = t ? t.id : ''; if (!groups.has(k)) groups.set(k, { t, list: [] }); groups.get(k).list.push(it); }
+    UP.el = h('div', { class: 'hp-upbox' }); drawUp();
     return [
       h('div', { class: 'hp-media-bar' },
-        h('button', { class: 'btn primary', onclick: () => ctx.go('media', 'theme:' + THEME) }, '사진보관함에서 올리기·보기'),
-        h('span', { class: 'muted' }, `#${THEME} ${items.length}개`)),
-      items.length ? grid : empty(`사진보관함에서 #${THEME} 테마로 올리면 여기에 모입니다. 이미 올린 사진은 사진보관함에서 골라 ‘#${THEME}’ 테마를 붙여 주세요.`, null),
+        h('button', { class: 'btn primary', onclick: () => dirIn.click() }, '카톡 사진·동영상 폴더 올리기'), dirIn,
+        h('button', { class: 'btn', onclick: () => filesIn.click() }, '파일 골라 올리기'), filesIn,
+        h('button', { class: 'btn ghost', onclick: () => ctx.go('media', 'theme:' + THEME) }, '사진보관함에서 보기'),
+        h('span', { class: 'muted' }, `#${THEME} 사진 ${items.filter(i => i.type !== 'video').length} · 동영상 ${items.filter(i => i.type === 'video').length}`)),
+      UP.el,
+      items.length ? [...groups.values()].sort((a, b) => ((b.t && b.t.start) || '0').localeCompare((a.t && a.t.start) || '0')).map(({ t, list }) => h('section', { class: 'hp-sec' },
+        h('h3', { class: 'hp-mh' }, h('span', null, t ? `${t.start.slice(2).replace(/-/g, '.')} ${t.name}` : '대회 밖 사진·영상'), h('small', null, `${list.length}개`),
+          t ? h('button', { class: 'btn small ghost', onclick: () => openTour(t) }, '대회 보기') : null,
+          h('button', { class: 'btn small ghost', onclick: () => ctx.go('media', 'theme:' + THEME + (list[0].folder ? '|folder:' + list[0].folder : '')) }, '모두 보기')),
+        mediaTiles(list.slice(0, 18), list[0].folder)))
+        : empty('카톡 대화방에서 ‘대화 내용 내보내기 › 모든 메시지(사진·동영상 포함)’로 받은 폴더를 올리면, 파일 이름의 날짜로 대회를 찾아 대회별로 나눠 둡니다. 원본은 Google Drive(MY AIDE/media)에 그대로 저장되고 폰에서도 볼 수 있습니다.', null),
       newsLinks('영상')
     ];
+  }
+  function drawUp() {
+    if (!UP.el) return;
+    if (!UP.total) { UP.el.hidden = true; return; }
+    UP.el.hidden = false;
+    const pct = UP.bytes ? Math.round(UP.sent / UP.bytes * 100) : 0;
+    UP.el.replaceChildren(...[h('div', { class: 'hp-uphead' }, h('b', null, UP.running ? `올리는 중 ${UP.done + UP.skipped + UP.failed}/${UP.total} · ${pct}%` : `올리기 끝 · 새로 ${UP.done}개`),
+      UP.skipped ? h('span', { class: 'muted' }, ` · 이미 있는 ${UP.skipped}개 건너뜀`) : null, UP.failed ? h('span', { class: 'error' }, ` · 실패 ${UP.failed}개`) : null),
+      h('div', { class: 'md-bar' }, h('i', { style: { width: pct + '%' } })),
+      UP.running ? h('p', { class: 'hint' }, '이 화면을 나가도 계속 올립니다. MY AIDE를 닫거나 PC를 끄면 멈추고, 다시 올리면 이미 올린 것은 건너뜁니다.') : null,
+      UP.errors.length ? h('details', null, h('summary', null, '실패한 파일'), h('ul', null, UP.errors.slice(-20).map(e => h('li', null, e)))) : null].filter(Boolean));
+  }
+  async function uploadMedia(files) {
+    const ms = await import('../mediastore.js');
+    try { ms.backend(); } catch (e) { toast(e.message, 'err'); return; }
+    if (UP.running) { toast('이미 올리는 중입니다. 끝난 뒤 다시 해 주세요.'); return; }
+    const media = files.filter(f => /^(image|video)\//.test(f.type) || /\.(jpe?g|png|gif|webp|heic|heif|mp4|mov|m4v|webm|3gp)$/i.test(f.name));
+    if (!media.length) { toast('사진·동영상 파일이 없습니다', 'err'); return; }
+    const ts = tours();
+    const rows = media.map(f => { const d = HX.nameDate(f.name) || new Date(f.lastModified - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 19); const t = HX.tourForDate(ts, d); return { f, d, t, vid: ms.isVideo(f) }; });
+    const sz = l => l.reduce((a, r) => a + r.f.size, 0), gb = n => n > 1e9 ? (n / 1e9).toFixed(1) + 'GB' : Math.round(n / 1e6) + 'MB';
+    const ph = rows.filter(r => !r.vid), vd = rows.filter(r => r.vid), inT = rows.filter(r => r.t);
+    const cPh = h('input', { type: 'checkbox', checked: true }), cVd = h('input', { type: 'checkbox', checked: true }), cOnly = h('input', { type: 'checkbox' });
+    const byTour = new Map(); inT.forEach(r => byTour.set(r.t.name, (byTour.get(r.t.name) || 0) + 1));
+    const ok = await dialog({ title: '농구 사진·동영상 올리기', body: [
+      h('label', { class: 'check' }, cPh, ` 사진 ${ph.length}개 (${gb(sz(ph))})`),
+      h('label', { class: 'check' }, cVd, ` 동영상 ${vd.length}개 (${gb(sz(vd))})`),
+      h('label', { class: 'check' }, cOnly, ` 대회 날짜에 해당하는 것만 (${inT.length}개, 나머지 ${rows.length - inT.length}개는 건너뜀)`),
+      h('details', null, h('summary', null, `대회별로 나눔 (${byTour.size}개 대회)`), h('ul', { class: 'hp-imp' }, [...byTour].map(([k, n]) => h('li', null, `${k} · ${n}개`)))),
+      h('p', { class: 'hint' }, '원본 그대로 Google Drive(MY AIDE/media)에 올리고, 사진보관함에 #농구 테마와 ‘농구/대회 이름’ 폴더로 넣습니다. 이미 올린 파일은 건너뜁니다. 양이 많으면 시간이 오래 걸리니 PC에서, 전원을 연결하고 올려 주세요.')],
+      actions: [{ label: '취소', value: false }, { label: '올리기', kind: 'primary', value: true }] });
+    if (ok !== true) return;
+    const todo = rows.filter(r => (r.vid ? cVd.checked : cPh.checked) && (!cOnly.checked || r.t));
+    if (!todo.length) return;
+    const known = new Set(mediaCache.map(i => i.hash).filter(Boolean));
+    const allMedia = await db.all('media').catch(() => []); allMedia.forEach(i => i.hash && known.add(i.hash));
+    Object.assign(UP, { total: todo.length, done: 0, skipped: 0, failed: 0, bytes: sz(todo), sent: 0, running: true, errors: [] });
+    drawUp();
+    let next = 0, lastDraw = 0;
+    const tick = () => { const n = Date.now(); if (n - lastDraw > 700) { lastDraw = n; drawUp(); } };
+    const worker = async () => {
+      while (next < todo.length) {
+        const r = todo[next++]; let counted = 0;
+        const folder = r.t ? '농구/' + HX.safeFolder(`${r.t.start.slice(0, 7)} ${r.t.name}`) : '농구/기타';
+        try {
+          const res = await ms.addToLibrary(r.f, { folder, themes: [THEME], extra: { hoopsTour: r.t ? r.t.id : '' }, knownHashes: known }, d => { UP.sent += d - counted; counted = d; tick(); });
+          if (res.skipped) UP.skipped++; else UP.done++;
+        } catch (e) { UP.failed++; UP.errors.push(`${r.f.name}: ${e.message}`); if (e.auth) { next = todo.length; toast('Google 연결이 만료되어 멈췄습니다. 다시 연결한 뒤 같은 폴더를 올리면 이어서 올립니다.', 'err'); } }
+        UP.sent += Math.max(0, r.f.size - counted); tick();
+      }
+    };
+    bulkMedia = true;
+    try { await Promise.all([worker(), worker(), worker()]); }
+    finally {
+      bulkMedia = false; UP.running = false; drawUp();
+      // 폴더 목록에 등록
+      try { const meta = (await db.get('mediaMeta', 'lists')) || { folders: [], themes: [] }; const fs = new Set([...(meta.folders || []), ...todo.map(r => r.t ? '농구/' + HX.safeFolder(`${r.t.start.slice(0, 7)} ${r.t.name}`) : '농구/기타')]); const th = new Set([...(meta.themes || []), THEME]); await db.put('mediaMeta', 'lists', { folders: [...fs], themes: [...th] }); } catch {}
+      toast(`사진·동영상 올리기 끝 · 새로 ${UP.done}개` + (UP.skipped ? ` · 건너뜀 ${UP.skipped}` : '') + (UP.failed ? ` · 실패 ${UP.failed}` : ''), UP.failed ? 'err' : undefined);
+      if (tab === 'media') draw();
+    }
   }
 
   const newsCard = a => h('div', { class: 'hp-card hp-news' },
@@ -261,7 +402,8 @@ export async function mount(root, ctx) {
       date: inp(d.date, '', 'date'), time: inp(d.time, '', 'time'), title: inp(d.title, '비우면 “vs 상대팀”'), opponent: inp(d.opponent, '예: 청주스타즈'),
       round: inp(d.round, '예: 예선 1경기, 4강'), place: inp(d.place, '예: 청주 국민체육센터'), region: inp(d.region, '예: 청주'),
       us: inp(d.us, '우리', 'number', { inputmode: 'numeric' }), them: inp(d.them, '상대', 'number', { inputmode: 'numeric' }),
-      memo: h('textarea', { rows: 3, placeholder: '집합 시간, 준비물, 경기 소감…' }, d.memo || '')
+      memo: h('textarea', { rows: 3, placeholder: '집합 시간, 준비물, 경기 소감…' }, d.memo || ''),
+      video: inp(d.video, 'https://youtu.be/…', 'url')
     };
     const tourSel = tourSelect(d.tourId);
     const st = Object.fromEntries(STATS.map(([k]) => [k, inp((d.stats || {})[k], '0', 'number', { inputmode: 'numeric', min: 0 })]));
@@ -276,6 +418,7 @@ export async function mount(root, ctx) {
       h('fieldset', { class: 'hp-fs' }, h('legend', null, '점수'), h('div', { class: 'hp-score-in' }, f.us, h('span', null, ':'), f.them)),
       h('fieldset', { class: 'hp-fs' }, h('legend', null, `${cfg.child || '아이'} 기록`), h('div', { class: 'hp-stats-in' }, STATS.map(([k, l]) => h('label', null, h('small', null, l), st[k])))),
       h('label', { class: 'field' }, '메모', f.memo),
+      h('label', { class: 'field' }, '경기 영상 링크', f.video),
       h('label', { class: 'check' }, toSched, ' 일정관리 달력에도 표시'),
       d.text ? h('details', { class: 'hp-src-msg' }, h('summary', null, '카톡 원문'), h('pre', null, d.text)) : null),
       actions: [g ? { label: '삭제', kind: 'danger ghost', value: 'del' } : null, { label: '취소', value: false }, { label: '저장', kind: 'primary', value: true }].filter(Boolean) });
@@ -287,7 +430,7 @@ export async function mount(root, ctx) {
     if (ok !== true) return;
     const { id: _i, updatedAt: _u, ...keep } = d;
     const rec = { ...keep, kind: 'game', date: f.date.value || today(), time: f.time.value, title: f.title.value.trim(), opponent: f.opponent.value.trim(), round: f.round.value.trim(),
-      place: f.place.value.trim(), region: f.region.value.trim(), us: f.us.value === '' ? '' : +f.us.value, them: f.them.value === '' ? '' : +f.them.value, memo: f.memo.value.trim(), tourId: tourSel.value,
+      place: f.place.value.trim(), region: f.region.value.trim(), us: f.us.value === '' ? '' : +f.us.value, them: f.them.value === '' ? '' : +f.them.value, memo: f.memo.value.trim(), video: f.video.value.trim(), tourId: tourSel.value,
       stats: Object.fromEntries(STATS.map(([k]) => [k, st[k].value === '' ? '' : +st[k].value])) };
     const id = g ? g.id : uid();
     rec.schedId = await syncSchedule(id, rec, toSched.checked, g && g.schedId);
@@ -329,6 +472,10 @@ export async function mount(root, ctx) {
     const r = await dialog({ title: t.name, wide: true, body: h('div', { class: 'hp-tourview' },
       h('p', { class: 'hp-meta' }, [t.start && t.end && t.end !== t.start ? `${t.start} ~ ${t.end}` : t.start, t.region, t.venue, t.division, t.organizer].filter(Boolean).join(' · ')),
       t.result ? h('p', { class: 'hp-tour-res' }, '성적: ' + t.result) : null,
+      t.team || t.joined ? h('p', { class: 'hp-meta' }, [t.team ? '출전 팀: ' + t.team : '', t.joined ? `${cfg.child || '아이'} 참가: ` + ({ O: '참가', X: '불참', '팀': '팀은 참가 (개별 미확인)', '?': '확인 안 됨' }[t.joined] || t.joined) : ''].filter(Boolean).join(' · ')) : null,
+      t.summary ? h('p', { class: 'hp-memo' }, t.summary) : null,
+      t.fee || (t.cost !== '' && t.cost != null) ? h('p', { class: 'hp-meta' }, '비용: ' + [t.cost !== '' && t.cost != null ? won(t.cost) + ` (${cfg.child || '아이'} 기준)` : '', t.fee ? '공지 ' + t.fee : ''].filter(Boolean).join(' · ')) : null,
+      tourPhotos(t),
       t.venue ? h('a', { href: mapUrl(t.venue), target: '_blank', rel: 'noopener' }, '📍 경기장 지도 보기') : null,
       t.link ? h('a', { href: t.link, target: '_blank', rel: 'noopener', style: { marginLeft: '12px' } }, '🔗 대회 안내') : null,
       h('h3', null, `경기 ${gs.length}`), gs.length ? h('div', { class: 'hp-list' }, gs.map(gameCard)) : h('p', { class: 'muted' }, '아직 넣은 경기가 없습니다.'),
@@ -439,6 +586,7 @@ export async function mount(root, ctx) {
   }
 
   async function importKakao(file) {
+    await load();
     const K = await import('../kakao.js');
     let parsed;
     try { parsed = K.parseChat(await readFileText(file)); } catch (e) { toast(e.message, 'err'); return; }
@@ -561,9 +709,14 @@ export async function mount(root, ctx) {
   }
 
   // ---------- 시작 ----------
-  const onChange = async ev => { if (ev.detail.col !== COL && !(ev.detail.col === 'settings' && ev.detail.id === 'hoops') && ev.detail.col !== 'media') return; await load(); drawHead(); draw(); };
+  let bulk = false, bulkMedia = false, chT = 0;
+  const onChange = ev => {
+    if (ev.detail.col !== COL && !(ev.detail.col === 'settings' && ev.detail.id === 'hoops') && ev.detail.col !== 'media') return;
+    if (bulk || (bulkMedia && ev.detail.col === 'media')) return;
+    clearTimeout(chT); chT = setTimeout(async () => { await load(); if (tab !== 'media') await hoopsMedia(); drawHead(); draw(); }, 250);
+  };
   db.events.addEventListener('change', onChange);
-  await load(); drawHead(); drawTabs(); await draw();
+  await load(); await hoopsMedia(); drawHead(); drawTabs(); await draw();
   return {
     open: p => { if (p && TABS.some(t => t[0] === p)) { tab = p; drawTabs(); draw(); } },
     cleanup: () => { db.events.removeEventListener('change', onChange); blobUrls.forEach(u => URL.revokeObjectURL(u)); }

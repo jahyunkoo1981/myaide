@@ -48,8 +48,11 @@ const cosine = (a, b) => { let d = 0, x = 0, y = 0; for (let i = 0; i < a.length
 export async function mount(root, ctx) {
   let items = [], meta = { folders: [], themes: [] };
   const f = { view: 'day', type: 'all', folder: null, theme: null, fav: false, month: null, q: '', ai: false };
-  const themeParam = p => (typeof p === 'string' && p.startsWith('theme:')) ? p.slice(6) : null;   // 다른 화면에서 '#농구' 같은 테마로 열기
-  if (themeParam(ctx.param)) f.theme = themeParam(ctx.param);
+  // 다른 화면에서 열기: 'theme:농구', 'theme:농구|folder:농구/원주 치악배|open:<id>'
+  const parseParam = p => { const o = {}; if (typeof p === 'string') for (const part of p.split('|')) { const i = part.indexOf(':'); if (i > 0) o[part.slice(0, i)] = part.slice(i + 1); } return o; };
+  const themeParam = p => parseParam(p).theme || null;
+  const applyParam = p => { const o = parseParam(p); if (o.theme) f.theme = o.theme; if (o.folder) f.folder = o.folder; return o.open || null; };
+  let openAfter = applyParam(ctx.param);
   let sel = new Set(), shownLimit = PAGE, aiRank = null;
 
   const load = async () => {
@@ -587,8 +590,9 @@ export async function mount(root, ctx) {
   await load();
   if (f.theme && !meta.themes.includes(f.theme)) { meta.themes.push(f.theme); saveMeta(); }
   draw();
-  setTimeout(() => searchIn.focus(), 0);
-  return { open: p => { const t = themeParam(p); if (t) { f.theme = t; if (!meta.themes.includes(t)) { meta.themes.push(t); saveMeta(); } draw(); } }, cleanup: () => { closeViewer(); db.events.removeEventListener('change', redraw); }, addFiles };
+  const openById = id => { const it = id && items.find(i => i.id === id); if (it) openViewer(it); };
+  if (openAfter) openById(openAfter); else setTimeout(() => searchIn.focus(), 0);
+  return { open: p => { if (!p) return; f.folder = null; const o = applyParam(p); const t = f.theme; if (t && !meta.themes.includes(t)) { meta.themes.push(t); saveMeta(); } draw(); if (o) openById(o); }, cleanup: () => { closeViewer(); db.events.removeEventListener('change', redraw); }, addFiles };
 }
 
 const TRASH_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7h15M9.5 7V5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v2M6.5 7l.9 11.6A1.5 1.5 0 0 0 8.9 20h6.2a1.5 1.5 0 0 0 1.5-1.4L17.5 7M10.2 11v5.2M13.8 11v5.2"/></svg>';

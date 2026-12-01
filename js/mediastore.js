@@ -5,6 +5,7 @@
 import * as sync from './sync.js';
 import * as db from './db.js';
 import { kvGet, kvSet } from './db.js';
+import { uid } from './util.js';
 
 const API = 'https://www.googleapis.com/drive/v3';
 const UP = 'https://www.googleapis.com/upload/drive/v3';
@@ -263,5 +264,25 @@ export async function inspect(file) {
   const t = taken instanceof Date && !isNaN(taken) ? taken : new Date(file.lastModified || Date.now());
   info.taken = new Date(t.getTime() - t.getTimezoneOffset() * 60000).toISOString().slice(0, 19);   // local time, no zone
   info.dateSource = taken ? 'meta' : 'file';
+  // 카톡 내보내기처럼 촬영 정보가 지워진 파일은 이름(20251011_094644_3.jpg)에 든 날짜를 씀
+  const nm = !taken && String(file.name).match(/(20\d{2})(\d{2})(\d{2})[_-]?(\d{2})(\d{2})(\d{2})/);
+  if (nm && +nm[2] >= 1 && +nm[2] <= 12 && +nm[3] >= 1 && +nm[3] <= 31) { info.taken = `${nm[1]}-${nm[2]}-${nm[3]}T${nm[4]}:${nm[5]}:${nm[6]}`; info.dateSource = 'name'; }
   return info;
+}
+
+// 다른 화면(농구 등)에서 파일 한 개를 사진보관함에 올릴 때: 원본 + 미리보기 + 썸네일, 기록 저장까지
+export async function addToLibrary(file, { folder = '', themes = [], extra = {}, knownHashes = null } = {}, onProgress) {
+  const info = await inspect(file);
+  if (knownHashes && knownHashes.has(info.hash)) return { skipped: true };
+  if (knownHashes) knownHashes.add(info.hash);
+  const id = uid();
+  const driveId = await uploadOriginal(file, { id, name: file.name }, onProgress);
+  const thumbId = info.thumb ? await uploadSmall(info.thumb, { id, name: file.name + '.thumb.jpg', v: 'thumb' }) : null;
+  const previewId = info.preview ? await uploadSmall(info.preview, { id, name: file.name + '.preview.jpg', v: 'preview' }) : null;
+  if (info.thumb) await db.putBlob('mt:' + id, info.thumb, { uploaded: true, cache: true });
+  const rec = { name: file.name, type: info.type, mime: info.mime, size: file.size, hash: info.hash, phash: info.phash || '', taken: info.taken, dateSource: info.dateSource,
+    width: info.width || 0, height: info.height || 0, duration: info.duration || 0, camera: info.camera || '', gps: info.gps || null,
+    folder, themes, fav: false, driveId, thumbId, previewId, addedAt: Date.now(), ...extra };
+  await db.put('media', id, rec);
+  return { id, rec };
 }
