@@ -277,3 +277,9 @@ html[data-theme=dark] .hp-bar i { background: linear-gradient(180deg, #F08B4C, #
 html[data-theme=dark] .hp-doc img, html[data-theme=dark] .hp-pdf { color: #D88497; }
 html[data-theme=dark] .hp-ph.vid::after { color: #FFFFFF; text-shadow: 0 1px 3px rgba(0,0,0,0.60); }
 html[data-theme=dark] .hp-tour-res { color: #E8A487; }
+html[data-theme=dark] .hp-warn { border: 1px solid #D86464; background: #321C1C; color: #E3A0A0; }
+html[data-theme=dark] .hp-rv-tour { background: #33271D; border-color: #E59658; }
+html[data-theme=dark] .hp-st.st-완료 { background: #274E3A; color: #A9E6C8; }
+html[data-theme=dark] .hp-st.st-취소 { background: #3F2222; color: #DB8686; }
+html[data-theme=dark] .hp-st.st-미정 { background: #484025; color: #FFE598; }
+html[data-theme=dark] .spinner { border-top-color: #E8743B; }

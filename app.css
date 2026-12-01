@@ -1502,3 +1502,14 @@ mark.priv-tag { background: var(--pen-soft); color: var(--pen); border-radius: 4
   .hp-tabs { margin: 12px -14px 2px; padding: 2px 14px 6px; }
   .hp-row2 { gap: 8px; }
 }
+.hp-warn { border: 1px solid #E7A0A0; background: #FDF1F1; color: #7A2424; border-radius: 14px; padding: 12px 14px; display: grid; gap: 6px; justify-items: start; }
+.hp-warn p { margin: 0; font-size: 13.5px; }
+.hp-busy { display: grid; justify-items: center; gap: 10px; padding: 48px 16px; text-align: center; }
+.hp-rv-group { display: grid; gap: 6px; padding: 8px; border: 1px solid var(--rule); border-radius: 14px; background: var(--fog); }
+.hp-rv-tour { background: #FFF6EE; border-color: #F1C7A6; }
+.hp-rv.cancel { opacity: .6; }
+.hp-st { font-style: normal; font-size: 11px; font-weight: 700; border-radius: 999px; padding: 0 7px; background: var(--fog); color: var(--ink-2); }
+.hp-st.st-완료 { background: #DDF2E7; color: #1F6A45; } .hp-st.st-취소 { background: #FBE4E4; color: #A33; } .hp-st.st-미정 { background: #FEF6D8; color: #7A5B00; }
+.spinner { width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--rule); border-top-color: #E8743B; animation: hp-spin .9s linear infinite; }
+@keyframes hp-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 3s; } }
