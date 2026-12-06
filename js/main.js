@@ -11,6 +11,15 @@ import { TABS, FIXED, GROUPS, MOBILE_FAVORITES, groupOf, load as loadPrefs, pref
 import { showConflicts } from './conflicts.js';
 import * as vault from './vault.js';
 
+// 폰 웹앱: 두 손가락 확대·축소 막기 (아이폰은 viewport 설정만으로는 막히지 않음). 그림판·도형처럼 직접 손가락을 쓰는 곳은 그대로
+if (matchMedia('(pointer: coarse)').matches) {
+  const own = t => t && t.closest && t.closest('canvas, .fl-svg, .rs-stage, [data-pinch]');
+  for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(ev, e => { if (!own(e.target)) e.preventDefault(); }, { passive: false });
+  document.addEventListener('touchmove', e => { if (e.touches.length > 1 && !own(e.target)) e.preventDefault(); }, { passive: false });
+  // 두 번 탭 확대는 CSS touch-action: manipulation 으로 막음 (빠른 연속 탭은 그대로 눌림)
+}
+
+
 const VIEWS = {
   journal: () => import('./views/journal.js'),
   notes: () => import('./views/docs.js'),
@@ -67,6 +76,7 @@ async function boot() {
   await licenseGate();
   // a recording cut off by a power-off / closed window goes back into 회의록
   if (native.available) import('./naver.js').then(m => m.startAutoSync()).catch(() => {});   // 네이버 캘린더 (Windows 앱)
+  if (native.available) import('./hoopsauto.js').then(m => m.start()).catch(() => {});   // 농구: 카톡 폴더·유튜브 자동 정리 (Windows 앱)
   import('./recorder.js').then(m => m.recoverAtStart(sec => toast(`끊겼던 녹음 ${Math.floor(sec / 60)}분 ${sec % 60}초를 회의록에 복구했습니다`))).catch(() => {});
   shareSession();
   renderShell();

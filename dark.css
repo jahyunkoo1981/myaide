@@ -279,6 +279,9 @@ html[data-theme=dark] .hp-fab { background: #E8743B; color: #FFFFFF; box-shadow:
 html[data-theme=dark] .hp-bar i { background: linear-gradient(180deg, #F08B4C, #D55E2A); }
 html[data-theme=dark] .hp-doc img, html[data-theme=dark] .hp-pdf { color: #D88497; }
 html[data-theme=dark] .hp-ph.vid::after { color: #FFFFFF; text-shadow: 0 1px 3px rgba(0,0,0,0.60); }
+html[data-theme=dark] .hp-auto { border: 1px solid #EDAD4F; background: #352C1E; }
+html[data-theme=dark] .hp-auto li > i { background: #654F2E; color: #FFD798; }
+html[data-theme=dark] .hp-auto .hp-vid { background: #3B2020; color: #E9847E; }
 html[data-theme=dark] .hp-tour-res { color: #E8A487; }
 html[data-theme=dark] .hp-warn { border: 1px solid #D86464; background: #321C1C; color: #E3A0A0; }
 html[data-theme=dark] .hp-rv-tour { background: #33271D; border-color: #E59658; }

@@ -2,6 +2,7 @@
 import { h, uid, today, parseYmd, ymd, WEEK, pad2, dialog, confirmBox, toast, shrinkImage } from '../util.js';
 import * as db from '../db.js';
 import * as HX from '../hoopsimport.js';
+import { native } from '../native.js';
 
 const COL = 'hoops';
 const KINDS = ['경기', '대회', '연습', '기타'];
@@ -114,7 +115,17 @@ export async function mount(root, ctx) {
     const pts = sg.map(g => (g.stats || {}).pts).filter(v => v !== '' && v != null && !isNaN(+v)).map(Number);
     const avg = pts.length ? (pts.reduce((a, b) => a + b, 0) / pts.length).toFixed(1) : '-';
     const upTours = tours().filter(t => (t.end || t.start) && dayDiff(t.end || t.start) >= 0).reverse();
+    const autoNew = (cfg.autoUnread || 0) > 0 ? all.filter(r => r.auto && r.autoAt && r.autoAt > (cfg.autoSeenAt || 0)).sort((a, b) => b.autoAt - a.autoAt) : [];
+    const vidNew = (cfg.autoUnread || 0) > 0 ? games().filter(g => g.videoAuto && !g.videoSeen) : [];
     return [
+      autoNew.length || vidNew.length ? h('section', { class: 'hp-auto' },
+        h('div', { class: 'hp-auto-head' }, h('b', null, `자동으로 새로 들어온 것 ${autoNew.length + vidNew.length}개`),
+          h('button', { class: 'btn small', onclick: async () => { for (const g of vidNew) { const { id, updatedAt, ...k } = g; await db.put(COL, g.id, { ...k, videoSeen: true }); } await saveCfg({ autoUnread: 0, autoSeenAt: Date.now() }); draw(); } }, '확인')),
+        h('ul', null, [...autoNew.slice(0, 8).map(r => h('li', null, h('i', null, { tour: '대회', game: '경기', article: r.type || '링크' }[r.kind] || ''), ' ',
+            r.kind === 'tour' ? `${r.name} (${fmtDate(r.start)})` : r.kind === 'game' ? `${fmtDate(r.date)}${r.time ? ' ' + r.time : ''} ${r.opponent ? 'vs ' + r.opponent : r.title || ''}` : (r.title || r.url),
+            r.kind === 'tour' ? h('button', { class: 'btn small ghost', onclick: () => openTour(r) }, '보기') : r.kind === 'game' ? h('button', { class: 'btn small ghost', onclick: () => editGame(r) }, '보기') : null)),
+          ...vidNew.slice(0, 8).map(g => h('li', null, h('i', null, '영상'), ` ${fmtDate(g.date)} vs ${g.opponent || ''} `, h('span', { class: 'hp-vid', onclick: e => openUrl(e, g.video) }, '▶ ' + (g.videoTitle || '영상'))))]),
+        h('p', { class: 'hint' }, '틀린 것은 눌러서 고치거나 삭제하세요.')) : null,
       kakaoJunk().length ? h('section', { class: 'hp-warn' }, h('b', null, `카톡에서 확인 없이 들어간 항목 ${kakaoJunk().length}개`), h('p', null, '틀린 일정이 섞여 있고 달력·네이버 캘린더에도 들어갔을 수 있어요.'), h('button', { class: 'btn danger', onclick: cleanupKakao }, '한 번에 지우기 (달력·네이버 포함)')) : null,
       next ? h('section', { class: 'hp-next', onclick: () => editGame(next) },
         h('div', { class: 'hp-next-top' }, h('span', { class: 'hp-next-label' }, '다음 ' + (next.type || '경기')), h('span', { class: 'hp-next-dday' }, dday(next.date))),
@@ -468,6 +479,7 @@ export async function mount(root, ctx) {
     toast('저장했습니다');
   }
   async function openTour(t) {
+    await hoopsMedia().catch(() => {});
     const gs = games().filter(g => g.tourId === t.id), ds = docs().filter(d => d.tourId === t.id), ns = news().filter(a => a.tourId === t.id);
     const r = await dialog({ title: t.name, wide: true, body: h('div', { class: 'hp-tourview' },
       h('p', { class: 'hp-meta' }, [t.start && t.end && t.end !== t.start ? `${t.start} ~ ${t.end}` : t.start, t.region, t.venue, t.division, t.organizer].filter(Boolean).join(' · ')),
@@ -533,6 +545,7 @@ export async function mount(root, ctx) {
     return [
       kakaoJunk().length ? h('section', { class: 'hp-warn' }, h('b', null, `예전 방식으로 카톡에서 바로 들어간 항목 ${kakaoJunk().length}개가 있습니다.`),
         h('p', null, '확인 없이 들어가서 틀린 일정이 많고, 달력·네이버 캘린더에도 들어갔을 수 있어요.'), h('button', { class: 'btn danger', onclick: cleanupKakao }, '한 번에 지우기 (달력·네이버 포함)')) : null,
+      autoSection(),
       h('section', { class: 'hp-kk' },
         h('h3', null, '지정한 농구 대화방'),
         rooms.length ? h('div', { class: 'hp-rooms' }, rooms.map(r => h('span', { class: 'chip' }, r, h('button', { class: 'x', 'aria-label': r + ' 지정 해제', onclick: async () => { await saveCfg({ rooms: rooms.filter(x => x !== r) }); draw(); } }, '×'))))
@@ -546,6 +559,49 @@ export async function mount(root, ctx) {
           h('p', { class: 'hint' }, '카카오톡은 다른 앱이 대화를 직접 읽을 수 없게 막아 두었기 때문에, 이렇게 내보낸 파일로 가져옵니다. 파일을 넣으면 농구 관련 글만 골라 AI(설정한 API 키)가 대회·경기 일정을 정리하고, 확인 화면에서 고른 것만 저장합니다. 보내기 전에 예상 금액과 보낼 내용을 보여 주며, 설정 › AI 정보 보호에 넣은 이름은 가려서 보냅니다. 다음에 같은 방 파일을 넣으면 지난번 이후 새 글만 정리합니다.'))),
       h('section', { class: 'hp-sec' }, h('h3', null, `카톡에서 모은 농구 글 ${notes().length}`), q, listBox)
     ];
+  }
+
+  // ---------- 자동으로 가져오기 (Windows 앱) ----------
+  function autoSection() {
+    const box = h('section', { class: 'hp-kk hp-autoset' });
+    const A = () => import('../hoopsauto.js');
+    if (!native.available) {
+      box.append(h('h3', null, '자동으로 가져오기'), h('p', { class: 'muted' }, 'PC의 MY AIDE(Windows 앱)에서 켤 수 있습니다. 켜 두면 PC 카톡에서 대화를 내보내기만 해도 새 일정이 자동으로 정리되고, 끝난 경기는 유튜브 영상을 찾아 붙입니다. 폰에서는 결과만 봅니다.'));
+      return box;
+    }
+    const logs = (cfg.autoLog || []).slice(0, 6);
+    box.append(...[
+      h('h3', null, '자동으로 가져오기'),
+      h('div', { class: 'hp-auto-row' }, h('b', null, '① 카톡 폴더'),
+        h('span', { class: 'hp-path' }, cfg.autoFolder || '아직 지정 안 함'),
+        h('button', { class: 'btn small' + (cfg.autoFolder ? '' : ' primary'), onclick: async () => {
+          const f = await native.call('kakao.pickFolder').catch(e => { toast(e.message, 'err'); return null; });
+          if (!f) return;
+          try { await (await A()).setFolder(f); toast('이 폴더를 지켜봅니다. 카톡 대화를 여기에 내보내면 자동으로 정리합니다.'); } catch (e) { toast(e.message, 'err'); }
+          await load(); draw();
+        } }, cfg.autoFolder ? '바꾸기' : '폴더 고르기'),
+        cfg.autoFolder ? h('button', { class: 'btn small ghost', onclick: async () => { const n = await (await A()).scan().catch(e => { toast(e.message, 'err'); return -1; }); if (n === 0) toast('새 대화 파일이 없습니다'); else if (n > 0) toast(`대화 파일 ${n}개를 정리합니다`); } }, '지금 확인') : null,
+        cfg.autoFolder ? h('button', { class: 'btn small ghost', onclick: async () => { await (await A()).setFolder(''); await load(); draw(); } }, '끄기') : null),
+      h('p', { class: 'hint' }, 'PC 카톡: 농구 대화방 › ≡ › ‘대화 내용’ › ‘대화 내보내기’ → 위 폴더에 저장. 그러면 새 글만 AI가 정리해 대회·경기·기사를 바로 넣고 Windows 알림으로 알려 줍니다. (카카오가 대화를 직접 읽는 것을 막아 두어서, 내보내기는 직접 해야 합니다.)'),
+      h('div', { class: 'hp-auto-row' }, h('b', null, '② 달력'),
+        h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: cfg.autoCal !== false, onchange: async e => { await saveCfg({ autoCal: e.target.checked }); const n = await (await A()).calendarSweep(); toast(e.target.checked ? `앞으로 열릴 대회를 달력에 넣었습니다 (${n})` : '자동으로 넣은 🏀 대회 일정을 달력에서 뺐습니다'); } }),
+          ' 앞으로 열릴 대회(취소·불참 제외)를 일정관리 달력에 🏀로 넣기 · 네이버 연동 중이면 네이버에도')),
+      h('div', { class: 'hp-auto-row' }, h('b', null, '③ 유튜브'),
+        h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: !!cfg.ytAuto, onchange: async e => { await saveCfg({ ytAuto: e.target.checked }); if (e.target.checked) ytNow(true); } }), ' 끝난 경기(3주 안) 영상을 하루 몇 번 찾아 붙이기'),
+        h('button', { class: 'btn small ghost', onclick: () => ytNow(true) }, '지금 찾기')),
+      cfg.ytNeed ? h('p', { class: 'error' }, '유튜브 권한이 없습니다. ‘지금 찾기’를 누르면 Google 로그인 창이 열립니다. ‘YouTube 계정 보기’ 권한을 허용해 주세요.') : null,
+      logs.length ? h('details', { class: 'hp-howto' }, h('summary', null, '최근 자동 정리 기록'), h('ul', null, logs.map(l => h('li', { class: l.err ? 'error' : '' }, `${new Date(l.at).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' })} · ${l.file ? l.file + ' · ' : ''}${l.err || l.msg || ''}`)))) : null].filter(Boolean));
+    return box;
+  }
+  async function ytNow(interactive) {
+    const A = await import('../hoopsauto.js');
+    toast('유튜브에서 경기 영상을 찾고 있어요…');
+    try {
+      const r = await A.ytScan({ interactive, force: true });
+      if (r.need) toast('유튜브 권한이 없어 찾지 못했습니다', 'err');
+      else toast(r.tried ? `최근 경기 ${r.tried}개 중 영상 ${r.found}개${r.streams ? `, 전체 중계 ${r.streams}개` : ''}를 찾았습니다` : '영상을 찾을 최근 경기(3주 안, 영상 없는 것)가 없습니다');
+    } catch (e) { toast(e.message, 'err'); }
+    await load(); draw();
   }
 
   async function readFileText(f) {
