@@ -1,20 +1,5 @@
-// 농구 카톡 대화 → AI가 대회·경기·연습 일정과 결과를 정리 (저장 전에 반드시 사람이 확인)
-import { HOOPS } from './kakao.js';
+// 농구 카톡 캡처 → AI가 대회·경기·연습 일정과 결과를 정리 (저장 전에 반드시 사람이 확인)
 
-const pad = n => String(n).padStart(2, '0');
-const WK = '일월화수목금토';
-const stamp = ts => { const d = new Date(ts); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}(${WK[d.getDay()]}) ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
-const MAX_CHARS = 60000;
-
-// AI에 보낼 대화: 농구 관련 + 내용 있는 글만, 오래된 것부터. 너무 길면 최근 것 위주로.
-export function transcript(msgs, since = 0) {
-  const rel = msgs.filter(m => m.ts > since && m.text && m.text.trim().length >= 12 && (HOOPS.test(m.text) || /\d{1,2}\s*[월/.]\s*\d{1,2}|\d{1,2}:\d{2}|출발|장소|일정|공지/.test(m.text)))
-    .filter(m => !/^(사진|동영상|이모티콘|삭제된 메시지)/.test(m.text.trim()));
-  let lines = rel.map(m => `[${stamp(m.ts)}] ${m.who}: ${m.text.trim().slice(0, 1500)}`);
-  let dropped = 0;
-  while (lines.join('\n').length > MAX_CHARS && lines.length > 20) { lines.shift(); dropped++; }
-  return { text: lines.join('\n'), count: lines.length, dropped, from: rel.length ? rel[dropped]?.ts : null, to: rel.length ? rel[rel.length - 1].ts : null };
-}
 
 export function prompt(cfg, todayStr) {
   const team = [cfg.team, '아산우리', '우리은행'].filter(Boolean).join(', ');

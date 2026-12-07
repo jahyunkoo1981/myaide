@@ -87,6 +87,7 @@ export async function openCapture({ dataUrl }) {
     { label: '취소', value: null },
     { label: 'PNG 저장', value: 'png' },
     { label: '복사', value: 'copy' },
+    { label: '🏀 농구 일정으로', value: 'hoops' },
     { label: '오늘 업무일지에 넣기', value: 'journal' },
     { label: '업무메모로 저장', kind: 'primary', value: 'note' }
   ] });
@@ -97,6 +98,7 @@ export async function openCapture({ dataUrl }) {
     try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': await (await fetch(r.dataUrl)).blob() })]); toast('이미지를 복사했습니다'); }
     catch { toast('이미지를 복사하지 못했습니다. PNG 저장을 써 주세요.', 'err'); }
   }
+  if (r.action === 'hoops') { (window.__hoopsShots = window.__hoopsShots || []).push(r.dataUrl); location.hash = '#/hoops/capture'; return; }
   if (r.action === 'note') {
     const id = uid();
     await db.put('notes', id, { title: '화면 캡처 ' + fmtTime(Date.now()), body: img, date: today(), createdAt: Date.now() });

@@ -275,6 +275,7 @@ html[data-theme=dark] .hp-next { background: #2B2F45; color: #FFFFFF; }
 html[data-theme=dark] .hp-next-dday { background: #E8743B; }
 html[data-theme=dark] .hp-next-place { color: #FFD3B8; }
 html[data-theme=dark] .hp-kakao-cta { border: 1px dashed #E0C25C; background: #37321E; color: #FFEBAA; }
+html[data-theme=dark] .hp-shot-cta { border-color: #EFAE4D; background: linear-gradient(135deg, #3F3522, #57452A); }
 html[data-theme=dark] .hp-fab { background: #E8743B; color: #FFFFFF; box-shadow: 0 8px 20px rgba(0,0,0,0.60); }
 html[data-theme=dark] .hp-bar i { background: linear-gradient(180deg, #F08B4C, #D55E2A); }
 html[data-theme=dark] .hp-doc img, html[data-theme=dark] .hp-pdf { color: #D88497; }

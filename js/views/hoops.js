@@ -7,7 +7,7 @@ import { native } from '../native.js';
 const COL = 'hoops';
 const KINDS = ['경기', '대회', '연습', '기타'];
 const STATS = [['pts', '득점'], ['reb', '리바운드'], ['ast', '어시스트'], ['stl', '스틸'], ['blk', '블록'], ['three', '3점슛']];
-const TABS = [['home', '요약'], ['games', '일정·경기'], ['tours', '대회'], ['stats', '기록'], ['docs', '대진표·기록지'], ['media', '사진·영상'], ['news', '기사'], ['kakao', '카톡 가져오기']];
+const TABS = [['home', '요약'], ['games', '일정·경기'], ['tours', '대회'], ['stats', '기록'], ['docs', '대진표·기록지'], ['media', '사진·영상'], ['news', '기사'], ['capture', '캡처로 넣기']];
 const THEME = '농구';
 const dayDiff = s => Math.round((parseYmd(s) - parseYmd(today())) / 864e5);
 const dday = s => { const n = dayDiff(s); return n === 0 ? '오늘' : n > 0 ? `D-${n}` : `${-n}일 전`; };
@@ -33,7 +33,6 @@ export async function mount(root, ctx) {
   const tours = () => all.filter(r => r.kind === 'tour').sort((a, b) => (b.start || '').localeCompare(a.start || ''));
   const docs = () => all.filter(r => r.kind === 'doc').sort((a, b) => (b.date || '').localeCompare(a.date || ''));
   const news = () => all.filter(r => r.kind === 'article').sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-  const notes = () => all.filter(r => r.kind === 'note').sort((a, b) => (b.ts || 0) - (a.ts || 0));
   const tourName = id => (all.find(r => r.id === id) || {}).name || '';
   const saveCfg = async patch => { cfg = { ...cfg, ...patch }; const { id, updatedAt, ...c } = cfg; await db.put('settings', 'hoops', c); };
 
@@ -78,7 +77,7 @@ export async function mount(root, ctx) {
       h('span', { class: 'hp-main' },
         h('span', { class: 'hp-title' }, g.title || (g.opponent ? `vs ${g.opponent}` : g.type || '경기')),
         h('span', { class: 'hp-meta' }, [g.time, g.place, g.region, g.tourId ? tourName(g.tourId) : g.tourName, g.round].filter(Boolean).join(' · ') || ' '),
-        h('span', { class: 'hp-tags' }, h('i', { class: 'hp-kind' }, g.type || '경기'), g.status === '취소' || g.status === '미정' ? h('i', { class: 'hp-st st-' + g.status }, g.status) : null, st ? h('i', { class: 'hp-stat' }, st) : null, g.src === 'kakao' ? h('i', { class: 'hp-src' }, '카톡') : null,
+        h('span', { class: 'hp-tags' }, h('i', { class: 'hp-kind' }, g.type || '경기'), g.status === '취소' || g.status === '미정' ? h('i', { class: 'hp-st st-' + g.status }, g.status) : null, st ? h('i', { class: 'hp-stat' }, st) : null, g.src === 'kakao' || g.src === 'capture' ? h('i', { class: 'hp-src' }, g.src === 'capture' ? '캡처' : '카톡') : null,
           g.video ? h('span', { class: 'hp-vid', role: 'link', tabindex: '0', title: '영상 보기', onclick: e => openUrl(e, g.video), onkeydown: e => { if (e.key === 'Enter') openUrl(e, g.video); } }, '▶ 영상') : null)),
       r ? h('span', { class: 'hp-score r-' + r }, h('b', null, scoreTxt(g) || r), h('small', null, scoreTxt(g) ? r : '')) : dayDiff(g.date) >= 0 ? h('span', { class: 'hp-dday' }, dday(g.date)) : null);
   };
@@ -100,7 +99,7 @@ export async function mount(root, ctx) {
   // ---------- 탭별 화면 ----------
   const draw = async () => {
     const T = {
-      home: drawHome, games: drawGames, tours: drawTours, stats: drawStats, docs: drawDocs, media: drawMedia, news: drawNews, kakao: drawKakao
+      home: drawHome, games: drawGames, tours: drawTours, stats: drawStats, docs: drawDocs, media: drawMedia, news: drawNews, capture: drawCapture
     };
     body.replaceChildren(...[].concat(await T[tab]()).flat(4).filter(Boolean));
     fab.hidden = !['home', 'games', 'tours', 'docs', 'news'].includes(tab);
@@ -126,13 +125,12 @@ export async function mount(root, ctx) {
             r.kind === 'tour' ? h('button', { class: 'btn small ghost', onclick: () => openTour(r) }, '보기') : r.kind === 'game' ? h('button', { class: 'btn small ghost', onclick: () => editGame(r) }, '보기') : null)),
           ...vidNew.slice(0, 8).map(g => h('li', null, h('i', null, '영상'), ` ${fmtDate(g.date)} vs ${g.opponent || ''} `, h('span', { class: 'hp-vid', onclick: e => openUrl(e, g.video) }, '▶ ' + (g.videoTitle || '영상'))))]),
         h('p', { class: 'hint' }, '틀린 것은 눌러서 고치거나 삭제하세요.')) : null,
-      kakaoJunk().length ? h('section', { class: 'hp-warn' }, h('b', null, `카톡에서 확인 없이 들어간 항목 ${kakaoJunk().length}개`), h('p', null, '틀린 일정이 섞여 있고 달력·네이버 캘린더에도 들어갔을 수 있어요.'), h('button', { class: 'btn danger', onclick: cleanupKakao }, '한 번에 지우기 (달력·네이버 포함)')) : null,
       next ? h('section', { class: 'hp-next', onclick: () => editGame(next) },
         h('div', { class: 'hp-next-top' }, h('span', { class: 'hp-next-label' }, '다음 ' + (next.type || '경기')), h('span', { class: 'hp-next-dday' }, dday(next.date))),
         h('div', { class: 'hp-next-title' }, next.title || (next.opponent ? `vs ${next.opponent}` : '경기')),
         h('div', { class: 'hp-next-when' }, fmtDate(next.date), next.time ? ' ' + next.time : ''),
         next.place ? h('a', { class: 'hp-next-place', href: mapUrl(next.place), target: '_blank', rel: 'noopener', onclick: e => e.stopPropagation() }, '📍 ' + next.place + (next.region ? ` (${next.region})` : '')) : null)
-        : empty('다가오는 일정이 없습니다. 카톡 대화방에서 가져오거나 직접 넣어 보세요.', '+ 일정 넣기', () => editGame(null)),
+        : empty('다가오는 일정이 없습니다. 카톡 공지를 캡처해 올리거나 직접 넣어 보세요.', '+ 일정 넣기', () => editGame(null)),
       h('section', { class: 'hp-kpis' },
         h('div', null, h('b', null, sg.length), h('small', null, `${season} 경기`)),
         h('div', null, h('b', null, `${w}-${l}`), h('small', null, '승-패')),
@@ -142,7 +140,7 @@ export async function mount(root, ctx) {
       upTours.length ? h('section', { class: 'hp-sec' }, h('h3', null, '다가오는 대회'), h('div', { class: 'hp-list' }, upTours.slice(0, 3).map(tourCard))) : null,
       news().length ? h('section', { class: 'hp-sec' }, h('h3', null, '최근 기사·영상'), h('div', { class: 'hp-list' }, news().slice(0, 2).map(newsCard))) : null,
       !tours().some(t => t.src === 'excel') ? h('div', { class: 'hp-media-bar' }, excelButton(), h('span', { class: 'muted' }, '대회·경기·비용을 정리한 엑셀이 있으면 한 번에 넣을 수 있어요')) : null,
-      h('button', { class: 'hp-kakao-cta', onclick: () => { tab = 'kakao'; drawTabs(); draw(); } }, h('b', null, '카톡 대화방에서 일정 가져오기'), h('small', null, cfg.rooms && cfg.rooms.length ? `지정한 방: ${cfg.rooms.join(', ')}` : '농구 공지가 올라오는 방을 지정해 두면 새 글만 골라 정리합니다'))
+      shotsButton('hp-kakao-cta hp-shot-cta', [h('b', null, '📷 카톡 화면 캡처로 일정 넣기'), h('small', null, '원장님 공지·대진표를 캡처해서 올리면 AI가 대회·경기 일정으로 정리합니다')])
     ];
   }
 
@@ -186,7 +184,7 @@ export async function mount(root, ctx) {
     if (!T.length && !G.length) { toast('대회·경기 표를 찾지 못했습니다. ‘대회 정리’, ‘경기 일정·결과’ 시트가 있는 파일인지 확인해 주세요.', 'err'); return; }
     const ids = new Set(all.map(r => r.id));
     const fresh = [...T, ...G, ...A].filter(r => !ids.has(r.id)).length;
-    const oldKakao = all.filter(r => r.src === 'kakao' && (r.kind === 'game' || r.kind === 'tour'));
+    const oldKakao = all.filter(r => (r.src === 'kakao' || r.src === 'capture') && (r.kind === 'game' || r.kind === 'tour'));
     const oldOther = all.filter(r => !r.src && (r.kind === 'game' || r.kind === 'tour'));
     const rmKakao = h('input', { type: 'checkbox', checked: oldKakao.length > 0 });
     const rmOther = h('input', { type: 'checkbox' });
@@ -195,7 +193,7 @@ export async function mount(root, ctx) {
       h('p', null, `‘${file.name}’에서 찾았습니다.`),
       h('ul', { class: 'hp-imp' }, h('li', null, `대회 ${T.length}개`), h('li', null, `경기 ${G.length}개 (점수·${cfg.child || '아이'} 기록 포함, 영상 링크 ${vids}개)`), h('li', null, `기사·영상 링크 ${A.length}개`)),
       h('p', { class: 'hint' }, fresh === T.length + G.length + A.length ? '모두 새로 넣습니다.' : `새 항목 ${fresh}개, 나머지는 예전에 가져온 것을 엑셀 내용으로 바꿉니다.`),
-      oldKakao.length ? h('label', { class: 'check' }, rmKakao, ` 카톡 AI로 넣었던 대회·경기 ${oldKakao.length}개는 지우기 (엑셀과 겹침)`) : null,
+      oldKakao.length ? h('label', { class: 'check' }, rmKakao, ` 카톡·캡처 AI로 넣었던 대회·경기 ${oldKakao.length}개는 지우기 (엑셀과 겹침)`) : null,
       oldOther.length ? h('label', { class: 'check' }, rmOther, ` 직접 넣은 대회·경기 ${oldOther.length}개도 지우기`) : null,
       h('p', { class: 'hint' }, '엑셀을 고친 뒤 다시 넣으면 같은 항목은 덮어써서 중복되지 않습니다. 달력에는 넣지 않습니다.')],
       actions: [{ label: '취소', value: false }, { label: '가져오기', kind: 'primary', value: true }] });
@@ -527,71 +525,38 @@ export async function mount(root, ctx) {
     return editGame(null);
   }
 
-  // ---------- 카톡 가져오기 ----------
-  async function drawKakao() {
-    const rooms = cfg.rooms || [];
-    const fileIn = h('input', { type: 'file', accept: '.txt,.zip,.csv,text/plain', hidden: true, onchange: () => { const f = fileIn.files[0]; fileIn.value = ''; if (f) importKakao(f); } });
-    const q = h('input', { type: 'search', placeholder: '카톡 기록 검색 (예: 유니폼, 집합, 치악배)' });
-    const listBox = h('div', { class: 'hp-notes' });
-    const drawNotes = () => {
-      const s = q.value.trim();
-      const l = notes().filter(n => !s || n.text.includes(s) || (n.who || '').includes(s)).slice(0, 80);
-      listBox.replaceChildren(...(l.length ? l.map(n => h('div', { class: 'hp-note' },
-        h('div', { class: 'hp-note-head' }, h('b', null, n.who || ''), h('small', null, [n.room, new Date(n.ts).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' })].filter(Boolean).join(' · ')),
-          h('button', { class: 'btn small ghost', onclick: () => editGame(null, { text: n.text, memo: n.text.slice(0, 300), src: 'kakao' }) }, '일정으로')),
-        h('div', { class: 'hp-note-text' }, n.text))) : [h('p', { class: 'muted' }, s ? '찾는 내용이 없습니다.' : '아직 가져온 카톡 기록이 없습니다.')]));
-    };
-    q.addEventListener('input', drawNotes); drawNotes();
+  // ---------- 캡처로 넣기 ----------
+  async function drawCapture() {
     return [
-      kakaoJunk().length ? h('section', { class: 'hp-warn' }, h('b', null, `예전 방식으로 카톡에서 바로 들어간 항목 ${kakaoJunk().length}개가 있습니다.`),
-        h('p', null, '확인 없이 들어가서 틀린 일정이 많고, 달력·네이버 캘린더에도 들어갔을 수 있어요.'), h('button', { class: 'btn danger', onclick: cleanupKakao }, '한 번에 지우기 (달력·네이버 포함)')) : null,
-      autoSection(),
-      h('section', { class: 'hp-kk' },
-        h('h3', null, '지정한 농구 대화방'),
-        rooms.length ? h('div', { class: 'hp-rooms' }, rooms.map(r => h('span', { class: 'chip' }, r, h('button', { class: 'x', 'aria-label': r + ' 지정 해제', onclick: async () => { await saveCfg({ rooms: rooms.filter(x => x !== r) }); draw(); } }, '×'))))
-          : h('p', { class: 'muted' }, '아직 없습니다. 아래에서 대화 파일을 처음 넣으면 그 방을 지정할지 물어봅니다.'),
-        h('button', { class: 'btn primary hp-kk-btn', onclick: () => fileIn.click() }, '카톡 대화 파일 넣기'), fileIn,
-        h('details', { class: 'hp-howto' }, h('summary', null, '카톡 대화 파일 만드는 방법'),
+      h('section', { class: 'hp-kk' }, h('h3', null, '카톡 화면 캡처로 넣기'),
+        h('p', { class: 'hint' }, '카톡에서 원장님 공지나 대진표·결과표 사진을 화면 캡처한 뒤 올리세요. 여러 장(최대 10장)을 한 번에 골라도 됩니다. 화면에 날짜 줄(예: 2026년 12월 3일)이 같이 보이게 찍으면 날짜가 더 정확합니다.'),
+        shotsButton('btn primary hp-kk-btn', '캡처 사진 올리기'),
+        h('details', { class: 'hp-howto' }, h('summary', null, '캡처하는 방법'),
           h('ol', null,
-            h('li', null, h('b', null, '아이폰: '), '농구 대화방 › 오른쪽 위 ≡ › 오른쪽 아래 ⚙ › ‘대화 내용 내보내기’ › ‘텍스트만 보내기’ › ‘파일에 저장’ → 여기서 ‘카톡 대화 파일 넣기’로 고릅니다.'),
-            h('li', null, h('b', null, '안드로이드: '), '대화방 › ≡ › ⚙ › ‘대화 내용 내보내기’ › ‘텍스트만 보내기’ → 저장된 .txt를 고릅니다.'),
-            h('li', null, h('b', null, 'PC 카톡: '), '대화방 › ≡ › ‘대화 내용’ › ‘대화 내보내기’ → 저장한 .txt를 고릅니다.')),
-          h('p', { class: 'hint' }, '카카오톡은 다른 앱이 대화를 직접 읽을 수 없게 막아 두었기 때문에, 이렇게 내보낸 파일로 가져옵니다. 파일을 넣으면 농구 관련 글만 골라 AI(설정한 API 키)가 대회·경기 일정을 정리하고, 확인 화면에서 고른 것만 저장합니다. 보내기 전에 예상 금액과 보낼 내용을 보여 주며, 설정 › AI 정보 보호에 넣은 이름은 가려서 보냅니다. 다음에 같은 방 파일을 넣으면 지난번 이후 새 글만 정리합니다.'))),
-      h('section', { class: 'hp-sec' }, h('h3', null, `카톡에서 모은 농구 글 ${notes().length}`), q, listBox)
+            h('li', null, h('b', null, '아이폰: '), '카톡 공지가 보이는 화면에서 측면 버튼 + 볼륨 올리기 버튼을 같이 누르면 캡처됩니다. 긴 공지는 여러 장으로 나눠 찍으세요.'),
+            h('li', null, h('b', null, '안드로이드: '), '전원 + 볼륨 내리기 버튼을 같이 누릅니다.'),
+            h('li', null, h('b', null, 'PC (MY AIDE 앱): '), '‘화면 캡처’로 카톡 창을 잡은 뒤 ‘🏀 농구 일정으로’를 누르면 바로 여기로 옵니다.')),
+          h('p', { class: 'hint' }, '캡처 사진은 AI(사진 읽기, 설정한 OpenAI 키)로 보내져 대회·경기·점수·기사 링크를 찾고, 저장하기 전에 정리 결과를 먼저 보여 드립니다. 사진 속 다른 사람 이름·프로필은 가려지지 않으니 필요한 부분만 찍어 주세요.'))),
+      autoSection()
     ];
   }
 
-  // ---------- 자동으로 가져오기 (Windows 앱) ----------
+  // ---------- 자동으로 해 주는 것: 달력, 유튜브 영상 ----------
   function autoSection() {
-    const box = h('section', { class: 'hp-kk hp-autoset' });
     const A = () => import('../hoopsauto.js');
-    if (!native.available) {
-      box.append(h('h3', null, '자동으로 가져오기'), h('p', { class: 'muted' }, 'PC의 MY AIDE(Windows 앱)에서 켤 수 있습니다. 켜 두면 PC 카톡에서 대화를 내보내기만 해도 새 일정이 자동으로 정리되고, 끝난 경기는 유튜브 영상을 찾아 붙입니다. 폰에서는 결과만 봅니다.'));
-      return box;
-    }
     const logs = (cfg.autoLog || []).slice(0, 6);
-    box.append(...[
-      h('h3', null, '자동으로 가져오기'),
-      h('div', { class: 'hp-auto-row' }, h('b', null, '① 카톡 폴더'),
-        h('span', { class: 'hp-path' }, cfg.autoFolder || '아직 지정 안 함'),
-        h('button', { class: 'btn small' + (cfg.autoFolder ? '' : ' primary'), onclick: async () => {
-          const f = await native.call('kakao.pickFolder').catch(e => { toast(e.message, 'err'); return null; });
-          if (!f) return;
-          try { await (await A()).setFolder(f); toast('이 폴더를 지켜봅니다. 카톡 대화를 여기에 내보내면 자동으로 정리합니다.'); } catch (e) { toast(e.message, 'err'); }
-          await load(); draw();
-        } }, cfg.autoFolder ? '바꾸기' : '폴더 고르기'),
-        cfg.autoFolder ? h('button', { class: 'btn small ghost', onclick: async () => { const n = await (await A()).scan().catch(e => { toast(e.message, 'err'); return -1; }); if (n === 0) toast('새 대화 파일이 없습니다'); else if (n > 0) toast(`대화 파일 ${n}개를 정리합니다`); } }, '지금 확인') : null,
-        cfg.autoFolder ? h('button', { class: 'btn small ghost', onclick: async () => { await (await A()).setFolder(''); await load(); draw(); } }, '끄기') : null),
-      h('p', { class: 'hint' }, 'PC 카톡: 농구 대화방 › ≡ › ‘대화 내용’ › ‘대화 내보내기’ → 위 폴더에 저장. 그러면 새 글만 AI가 정리해 대회·경기·기사를 바로 넣고 Windows 알림으로 알려 줍니다. (카카오가 대화를 직접 읽는 것을 막아 두어서, 내보내기는 직접 해야 합니다.)'),
-      h('div', { class: 'hp-auto-row' }, h('b', null, '② 달력'),
+    return h('section', { class: 'hp-kk hp-autoset' }, ...[
+      h('h3', null, '자동으로 해 주는 것'),
+      h('div', { class: 'hp-auto-row' }, h('b', null, '달력'),
         h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: cfg.autoCal !== false, onchange: async e => { await saveCfg({ autoCal: e.target.checked }); const n = await (await A()).calendarSweep(); toast(e.target.checked ? `앞으로 열릴 대회를 달력에 넣었습니다 (${n})` : '자동으로 넣은 🏀 대회 일정을 달력에서 뺐습니다'); } }),
           ' 앞으로 열릴 대회(취소·불참 제외)를 일정관리 달력에 🏀로 넣기 · 네이버 연동 중이면 네이버에도')),
-      h('div', { class: 'hp-auto-row' }, h('b', null, '③ 유튜브'),
+      native.available ? h('div', { class: 'hp-auto-row' }, h('b', null, '유튜브'),
         h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: !!cfg.ytAuto, onchange: async e => { await saveCfg({ ytAuto: e.target.checked }); if (e.target.checked) ytNow(true); } }), ' 끝난 경기(3주 안) 영상을 하루 몇 번 찾아 붙이기'),
-        h('button', { class: 'btn small ghost', onclick: () => ytNow(true) }, '지금 찾기')),
+        h('button', { class: 'btn small ghost', onclick: () => ytNow(true) }, '지금 찾기'))
+        : h('p', { class: 'hint' }, '유튜브 경기 영상 자동 찾기는 PC의 MY AIDE(Windows 앱)에서 켤 수 있습니다.'),
       cfg.ytNeed ? h('p', { class: 'error' }, '유튜브 권한이 없습니다. ‘지금 찾기’를 누르면 Google 로그인 창이 열립니다. ‘YouTube 계정 보기’ 권한을 허용해 주세요.') : null,
-      logs.length ? h('details', { class: 'hp-howto' }, h('summary', null, '최근 자동 정리 기록'), h('ul', null, logs.map(l => h('li', { class: l.err ? 'error' : '' }, `${new Date(l.at).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' })} · ${l.file ? l.file + ' · ' : ''}${l.err || l.msg || ''}`)))) : null].filter(Boolean));
-    return box;
+      logs.length ? h('details', { class: 'hp-howto' }, h('summary', null, '최근 자동 기록'), h('ul', null, logs.map(l => h('li', { class: l.err ? 'error' : '' }, `${new Date(l.at).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' })} · ${l.err || l.msg || ''}`)))) : null
+    ].filter(Boolean));
   }
   async function ytNow(interactive) {
     const A = await import('../hoopsauto.js');
@@ -604,95 +569,73 @@ export async function mount(root, ctx) {
     await load(); draw();
   }
 
-  async function readFileText(f) {
-    if (/\.zip$/i.test(f.name) || f.type === 'application/zip') {
-      const JSZip = window.JSZip || await new Promise((res, rej) => { const saved = window.define; window.define = undefined; const sc = document.createElement('script'); sc.src = new URL('../../vendor/jszip/jszip.min.js', import.meta.url).href; sc.onload = () => { window.define = saved; res(window.JSZip); }; sc.onerror = () => { window.define = saved; rej(new Error('압축 파일을 풀 수 없습니다.')); }; document.head.append(sc); });
-      if (!JSZip) throw new Error('압축 파일을 풀 수 없습니다. .txt 파일로 내보내 주세요.');
-      const z = await JSZip.loadAsync(f);
-      const txt = Object.values(z.files).filter(x => !x.dir && /\.txt$/i.test(x.name)).sort((a, b) => b._data.uncompressedSize - a._data.uncompressedSize)[0];
-      if (!txt) throw new Error('압축 파일 안에 대화 내용(.txt)이 없습니다.');
-      return await txt.async('string');
+  // ---------- 카톡 화면 캡처 → AI(사진 읽기) → 확인 후 저장 ----------
+  function shotsButton(cls, label) {
+    const fileIn = h('input', { type: 'file', accept: 'image/*', multiple: true, hidden: true, onchange: () => { const fs = [...fileIn.files]; fileIn.value = ''; if (fs.length) importShots(fs); } });
+    return [h('button', { class: cls, onclick: () => fileIn.click() }, label), fileIn];
+  }
+  // 긴 카톡 캡처도 글씨가 읽히도록: 가로 1080px 이하, 세로가 너무 길면 나눔
+  async function shotParts(src) {
+    const img = new Image();
+    const url = typeof src === 'string' ? src : URL.createObjectURL(src);
+    try { await new Promise((ok, no) => { img.onload = ok; img.onerror = () => no(new Error('사진을 열 수 없습니다 (HEIC는 아이폰 설정 › 카메라 › 포맷 › 높은 호환성으로 찍거나 캡처를 써 주세요)')); img.src = url; }); }
+    finally { if (typeof src !== 'string') setTimeout(() => URL.revokeObjectURL(url), 1000); }
+    const sc = Math.min(1, 1080 / img.naturalWidth), W = Math.round(img.naturalWidth * sc), H = Math.round(img.naturalHeight * sc);
+    const parts = [], step = 2000;
+    for (let y = 0; y < H; y += step - 120) {
+      const hh = Math.min(step, H - y);
+      const c = document.createElement('canvas'); c.width = W; c.height = hh;
+      c.getContext('2d').drawImage(img, 0, -y, W, H);
+      parts.push(c.toDataURL('image/jpeg', 0.85));
+      if (y + hh >= H || parts.length >= 4) break;
     }
-    const buf = await f.arrayBuffer();
-    let t = new TextDecoder('utf-8').decode(buf);
-    if (/�/.test(t.slice(0, 2000))) { try { t = new TextDecoder('euc-kr').decode(buf); } catch { } }   // 오래된 PC 카톡
-    return t;
+    return parts;
   }
-
-  // 예전 방식(규칙으로 바로 넣기)으로 들어간 카톡 항목과 그 달력 일정 지우기 → 다음 네이버 동기화 때 네이버에서도 지워짐
-  const kakaoJunk = () => all.filter(r => r.src === 'kakao' && (r.kind === 'game' || r.kind === 'article') && !r.reviewed);
-  async function cleanupKakao() {
-    const junk = kakaoJunk();
-    const sched = (await db.all('schedule')).filter(e => e.hoops && (junk.some(g => g.id === e.hoops) || !all.some(g => g.id === e.hoops)));
-    if (!junk.length && !sched.length) { toast('지울 항목이 없습니다'); return; }
-    if (!await confirmBox(`카톡에서 자동으로 넣었던 농구 항목 ${junk.length}개와 일정관리(달력)의 🏀 일정 ${sched.length}개를 지울까요?\n네이버 캘린더에 들어간 것도 다음 동기화 때 같이 지워집니다. (직접 넣거나 확인하고 저장한 것은 그대로 둡니다)`, '지우기', true)) return;
-    for (const e of sched) await db.remove('schedule', e.id).catch(() => {});
-    for (const g of junk) await db.remove(COL, g.id).catch(() => {});
-    try {
-      const nv = await import('../naver.js');
-      const st = await nv.getState();
-      if (st.enabled) {
-        const { id, updatedAt, ...rest } = st;
-        await db.put('settings', 'naver', { ...rest, allowMassDelete: true });   // 이번 한 번만 '많이 지움' 허용
-        nv.syncNaver({ quiet: true });
-      }
-    } catch { }
-    await saveCfg({ kakaoSeen: {} });   // 처음부터 다시 정리할 수 있게
-    toast(`지웠습니다 (농구 ${junk.length}개, 달력 ${sched.length}개)`);
-  }
-
-  async function importKakao(file) {
+  async function importShots(items) {
     await load();
-    const K = await import('../kakao.js');
-    let parsed;
-    try { parsed = K.parseChat(await readFileText(file)); } catch (e) { toast(e.message, 'err'); return; }
-    if (!parsed.msgs.length) { toast('카톡 대화 형식을 알아보지 못했습니다. ‘텍스트만 보내기’로 내보낸 파일인지 확인해 주세요.', 'err'); return; }
-    let room = parsed.room || (file.name.match(/Kakaotalk_Chat_(.+?)(\.zip|\.txt)?$/i) || [])[1] || file.name.replace(/\.(txt|zip|csv)$/i, '');
-    const rooms = cfg.rooms || [];
-    if (!rooms.includes(room)) {
-      const nameIn = h('input', { type: 'text', value: room });
-      const r = await dialog({ title: '이 대화방을 농구 대화방으로 지정할까요?', body: [h('p', null, `대화 ${parsed.msgs.length.toLocaleString()}개를 찾았습니다.`), h('label', { class: 'field' }, '대화방 이름', nameIn),
-        h('p', { class: 'hint' }, '지정해 두면 다음부터 이 방 파일을 넣을 때 새 글만 골라 정리합니다.')],
-        actions: [{ label: '취소', value: false }, { label: '지정하고 계속', kind: 'primary', value: true }] });
-      if (!r) return;
-      room = nameIn.value.trim() || room;
-      await saveCfg({ rooms: [...rooms, room] });
+    const shots = [];
+    for (const it of items.slice(0, 10)) {
+      let taken = '';
+      if (typeof it !== 'string') {
+        try { const ms = await import('../mediastore.js'); const info = await ms.inspect(it); if (info.dateSource !== 'file') taken = info.taken; } catch { }
+        if (!taken && it.lastModified) taken = new Date(it.lastModified - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 19);
+      } else taken = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 19);
+      try { shots.push({ parts: await shotParts(it), taken }); } catch (e) { toast(e.message, 'err'); }
     }
-    // '어디까지 읽었는지'는 AI로 정리해 저장한 적이 있을 때만 씀 (예전 방식으로 넣고 지운 경우는 처음부터)
-    let seen = all.some(r => r.room === room && r.reviewed) ? ((cfg.kakaoSeen || {})[room] || 0) : 0;
-    const newest = Math.max(seen, ...parsed.msgs.map(m => m.ts));
-    const AI = await import('../hoopsai.js');
-    let tr = AI.transcript(parsed.msgs, seen);
-    if (!tr.count && seen) {
-      const again = await dialog({ title: '새 농구 글이 없습니다', body: [h('p', null, `이 대화방은 ${new Date(seen).toLocaleString('ko-KR')}까지 정리했습니다. 이 파일에는 그 뒤 새 글이 없어요.`)],
-        actions: [{ label: '닫기', value: false }, { label: '처음부터 다시 정리', kind: 'primary', value: true }] });
-      if (!again) return;
-      seen = 0; tr = AI.transcript(parsed.msgs, 0);
-    }
-    if (!tr.count) { toast('농구 관련 글을 찾지 못했습니다', 'err'); return; }
-    // 1) AI가 정리 (금액·보낼 내용은 다음 확인 창에서 보여 줌)
-    const busy = h('div', { class: 'hp-busy' }, h('div', { class: 'spinner' }), h('p', null, `AI가 카톡 글 ${tr.count}개를 읽고 대회·경기 일정을 정리하고 있어요…`), h('small', { class: 'muted' }, '보통 20초~1분 걸립니다.'));
+    if (!shots.length) return;
+    if (items.length > 10) toast('한 번에 10장까지 읽습니다. 나머지는 다시 올려 주세요.');
+    const latest = shots.map(x => x.taken).filter(Boolean).sort().pop() || '';
+    const dateIn = h('input', { type: 'date', value: (latest || today()).slice(0, 10) });
+    const ok = await dialog({ title: '카톡 캡처 읽기', body: [
+      h('div', { class: 'hp-shots' }, shots.map(x => h('img', { src: x.parts[0], alt: '' }))),
+      h('label', { class: 'field' }, '캡처한 날짜 (화면에 날짜가 안 보일 때 기준)', dateIn),
+      h('p', { class: 'hint' }, `${shots.length}장을 AI(사진 읽기)로 보내 대회·경기 일정을 찾습니다. 사진 속 다른 사람 이름·프로필은 가려지지 않고 그대로 보내집니다. 저장하기 전에 정리 결과를 먼저 보여 드립니다.`)],
+      actions: [{ label: '취소', value: false }, { label: 'AI로 읽기', kind: 'primary', value: true }] });
+    if (ok !== true) return;
+    const base = dateIn.value || today();
+    const busy = h('div', { class: 'hp-busy' }, h('div', { class: 'spinner' }), h('p', null, `AI가 캡처 ${shots.length}장을 읽고 일정을 정리하고 있어요…`), h('small', { class: 'muted' }, '보통 20초~1분 걸립니다.'));
     let result;
     try {
-      const { chat } = await import('../openai.js');
-      const sys = AI.prompt(cfg, today());
-      const q = `대화방: ${room}\n${tr.dropped ? `(앞부분 ${tr.dropped}개 글은 너무 길어서 뺐습니다)\n` : ''}${tr.text}`;
+      const AI = await import('../hoopsai.js');
+      const { chat, visionModel } = await import('../openai.js');
+      const sys = AI.prompt(cfg, base) + `\n\n입력은 카카오톡 대화방 화면 캡처 사진이다. 말풍선 위 이름이 보낸 사람, 말풍선 옆 시각이 보낸 시각이다. 화면 안의 날짜 구분선(예: 2026년 12월 3일 목요일)이 있으면 그 날짜를 쓰고, 없으면 캡처한 날짜(${base})에 보낸 글로 본다. 대진표·결과표·포스터 사진이 보이면 그 안의 경기 일정·점수도 읽는다. 사진에 안 보이는 내용은 지어내지 않는다.`;
+      const content = [{ type: 'text', text: `카톡 캡처 ${shots.length}장 (캡처 날짜: ${shots.map((x, i) => `${i + 1}번 ${(x.taken || base).slice(0, 10)}`).join(', ')}). 위 형식의 JSON으로 정리해 주세요.` }];
+      shots.forEach(x => x.parts.forEach(u => content.push({ type: 'image_url', image_url: { url: u, detail: 'high' } })));
       body.replaceChildren(busy);
-      const ans = await chat([{ role: 'system', content: sys }, { role: 'user', content: q }], null, { kind: 'chat', outHint: 6000 });
+      const ans = await chat([{ role: 'system', content: sys }, { role: 'user', content }], visionModel(), { kind: 'vision', ask: true, mask: false, outHint: 3000 });
       result = AI.parseAnswer(ans);
     } catch (e) {
       draw();
       if (e && e.cancelled) { toast('취소했습니다'); return; }
-      toast((e && e.message) || 'AI 정리에 실패했습니다', 'err');
+      toast((e && e.message) || 'AI가 캡처를 읽지 못했습니다', 'err');
       return;
     }
     draw();
-    const links = K.extract(parsed.msgs, { since: seen }).links;
-    await reviewAi(room, result, links, K.extract(parsed.msgs, { since: seen }).notes, newest, seen, tr);
+    await reviewAi(result, shots.length);
   }
 
-  // 2) 정리 결과 확인 → 고른 것만 저장
-  async function reviewAi(room, res, links, kkNotes, newest, seen, tr) {
+  // 캡처 정리 결과 확인 → 고른 것만 저장
+  async function reviewAi(res, count) {
     const gs = games(), ts = tours();
     const norm = s => String(s || '').replace(/\s+/g, '').toLowerCase();
     const sameTour = name => ts.find(t => norm(t.name) && (norm(t.name).includes(norm(name)) || norm(name).includes(norm(t.name))));
@@ -700,17 +643,16 @@ export async function mount(root, ctx) {
     const tRows = res.tournaments.map(t => ({ t, ex: sameTour(t.name), on: h('input', { type: 'checkbox', checked: true }) }));
     const gRows = res.games.map(g => ({ g, ex: sameGame(g), on: h('input', { type: 'checkbox', checked: g.status !== '취소' && g.status !== '미정' }) }));
     const aUrls = new Set(res.articles.map(a => a.url));
-    const aRows = [...res.articles.map(a => ({ ...a, ai: true })), ...links.filter(l => !aUrls.has(l.url)).map(l => ({ url: l.url, title: l.note, type: l.kind, date: ymd(new Date(l.ts)) }))]
+    const aRows = res.articles.map(a => ({ ...a, ai: true }))
       .filter(a => !news().some(x => x.url === a.url)).map(a => ({ a, on: h('input', { type: 'checkbox', checked: !!a.ai }) }));
     const toSched = h('input', { type: 'checkbox', checked: false });
-    const keepNotes = h('input', { type: 'checkbox', checked: true });
     const gLine = ({ g, ex, on }) => h('label', { class: 'hp-rv' + (g.status === '취소' ? ' cancel' : '') }, on,
       h('span', null, h('b', null, `${fmtDate(g.date)}${g.time ? ' ' + g.time : ''}`), ' ', h('i', { class: 'hp-st st-' + g.status }, g.status), ex ? h('i', { class: 'hp-dup' }, '이미 있음 → 내용 맞춤') : null, h('br'),
         h('span', null, [g.title || (g.opponent ? 'vs ' + g.opponent : g.type), g.round, g.place, g.us !== '' && g.them !== '' ? `${g.us}:${g.them}` : ''].filter(Boolean).join(' · ')),
         g.memo ? h('small', null, g.memo) : null));
     const byTour = new Map(); gRows.forEach(r => { const k = r.g.tournament || ''; if (!byTour.has(k)) byTour.set(k, []); byTour.get(k).push(r); });
     const body = h('div', { class: 'hp-review' },
-      h('p', { class: 'muted' }, `${room} · 글 ${tr.count}개를 AI가 정리했습니다${seen ? ` (지난번 ${new Date(seen).toLocaleDateString('ko-KR')} 이후)` : ''}. 맞는 것만 체크해 저장하세요. 틀린 건 저장한 뒤 눌러서 고칠 수 있어요.`),
+      h('p', { class: 'muted' }, `캡처 ${count}장을 AI가 읽고 정리했습니다. 맞는 것만 체크해 저장하세요. 틀린 건 저장한 뒤 눌러서 고칠 수 있어요.`),
       tRows.length ? [h('h3', null, `대회 ${tRows.length}`), ...tRows.map(({ t, ex, on }) => h('div', { class: 'hp-rv-group' },
         h('label', { class: 'hp-rv hp-rv-tour' }, on, h('span', null, h('b', null, '🏆 ' + t.name), ex ? h('i', { class: 'hp-dup' }, '이미 있음 → 내용 맞춤') : null, h('br'),
           h('span', null, [t.start && t.end && t.end !== t.start ? `${t.start} ~ ${t.end}` : t.start, t.region, t.venue, t.division, t.result].filter(Boolean).join(' · ')), t.memo ? h('small', null, t.memo) : null)),
@@ -719,7 +661,6 @@ export async function mount(root, ctx) {
       ...[...byTour].filter(([k]) => k && !tRows.some(r => r.t.name === k)).map(([k, l]) => [h('h3', null, k), ...l.map(gLine)]),
       aRows.length ? [h('h3', null, `기사·영상 ${aRows.length}`), ...aRows.map(({ a, on }) => h('label', { class: 'hp-rv' }, on, h('span', null, h('b', null, a.type), ' ', a.title || '', h('br'), h('span', { class: 'hp-url' }, a.url))))] : null,
       !tRows.length && !gRows.length && !aRows.length ? h('p', null, '새로 정리할 대회·경기가 없습니다.') : null,
-      h('label', { class: 'check' }, keepNotes, ` 농구 글 ${kkNotes.length}개를 ‘카톡에서 모은 글’에 보관 (검색용)`),
       gRows.length ? h('label', { class: 'check' }, toSched, ' 고른 경기를 일정관리 달력에도 넣기 (네이버 캘린더와 연동 중이면 네이버에도 들어갑니다)') : null);
     const ok = await dialog({ title: 'AI가 정리한 농구 일정', wide: true, body, actions: [{ label: '취소', value: false }, { label: '고른 것 저장', kind: 'primary', value: true }] });
     if (!ok) return;
@@ -728,14 +669,14 @@ export async function mount(root, ctx) {
     for (const { t, ex, on } of tRows) {
       if (!on.checked) continue;
       if (ex) { const { id, updatedAt, ...k } = ex; await db.put(COL, ex.id, { ...k, ...Object.fromEntries(Object.entries(t).filter(([, v]) => v)), name: ex.name }); tourId[t.name] = ex.id; }
-      else { const id = uid(); await db.put(COL, id, { kind: 'tour', ...t, src: 'kakao', reviewed: true }); tourId[t.name] = id; }
+      else { const id = uid(); await db.put(COL, id, { kind: 'tour', ...t, src: 'capture', reviewed: true }); tourId[t.name] = id; }
       n++;
     }
     for (const { g, ex, on } of gRows) {
       if (!on.checked) continue;
       const tid = g.tournament ? (tourId[g.tournament] || (sameTour(g.tournament) || {}).id || '') : '';
       const rec = { kind: 'game', type: g.type, date: g.date, time: g.time, title: g.title, opponent: g.opponent, round: g.round, place: g.place, region: g.region,
-        us: g.us, them: g.them, status: g.status, memo: g.memo, tourId: tid, tourName: tid ? '' : g.tournament, src: 'kakao', room, reviewed: true };
+        us: g.us, them: g.them, status: g.status, memo: g.memo, tourId: tid, tourName: tid ? '' : g.tournament, src: 'capture', reviewed: true };
       if (ex) {
         const { id, updatedAt, ...k } = ex;
         const merged = { ...k, ...Object.fromEntries(Object.entries(rec).filter(([, v]) => v !== '' && v != null)) };
@@ -752,14 +693,9 @@ export async function mount(root, ctx) {
     for (const { a, on } of aRows) {
       if (!on.checked) continue;
       const host = (a.url.match(/^https?:\/\/(?:www\.|m\.|n\.)?([^/]+)/) || [])[1] || '';
-      await db.put(COL, uid(), { kind: 'article', type: a.type, url: a.url, title: a.title || host, outlet: /youtu/.test(host) ? '유튜브' : host, date: a.date, src: 'kakao', reviewed: true });
+      await db.put(COL, uid(), { kind: 'article', type: a.type, url: a.url, title: a.title || host, outlet: /youtu/.test(host) ? '유튜브' : host, date: a.date, src: 'capture', reviewed: true });
       n++;
     }
-    if (keepNotes.checked) {
-      const have = new Set(notes().map(z => z.ts + '|' + z.who));
-      for (const z of kkNotes) { if (have.has(z.ts + '|' + z.who)) continue; await db.put(COL, uid(), { kind: 'note', ts: z.ts, who: z.who, text: z.text.slice(0, 2000), room }); }
-    }
-    await saveCfg({ kakaoSeen: { ...(cfg.kakaoSeen || {}), [room]: newest } });
     toast(n ? `${n}개를 저장했습니다` : '정리했습니다');
     tab = 'home'; drawTabs(); draw();
   }
@@ -773,8 +709,11 @@ export async function mount(root, ctx) {
   };
   db.events.addEventListener('change', onChange);
   await load(); await hoopsMedia(); drawHead(); drawTabs(); await draw();
+  // PC 화면 캡처에서 '농구 일정으로'를 눌러 넘어온 사진
+  function takePending() { const p = window.__hoopsShots || []; window.__hoopsShots = []; if (p.length) importShots(p); }
+  if (ctx.param === 'capture') takePending();
   return {
-    open: p => { if (p && TABS.some(t => t[0] === p)) { tab = p; drawTabs(); draw(); } },
+    open: p => { if (p === 'capture') { takePending(); return; } if (p && TABS.some(t => t[0] === p)) { tab = p; drawTabs(); draw(); } },
     cleanup: () => { db.events.removeEventListener('change', onChange); blobUrls.forEach(u => URL.revokeObjectURL(u)); }
   };
 }

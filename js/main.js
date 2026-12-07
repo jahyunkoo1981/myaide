@@ -76,7 +76,7 @@ async function boot() {
   await licenseGate();
   // a recording cut off by a power-off / closed window goes back into 회의록
   if (native.available) import('./naver.js').then(m => m.startAutoSync()).catch(() => {});   // 네이버 캘린더 (Windows 앱)
-  if (native.available) import('./hoopsauto.js').then(m => m.start()).catch(() => {});   // 농구: 카톡 폴더·유튜브 자동 정리 (Windows 앱)
+  import('./hoopsauto.js').then(m => m.start()).catch(() => {});   // 농구: 대회 달력 넣기 · 유튜브 영상 찾기(Windows 앱)
   import('./recorder.js').then(m => m.recoverAtStart(sec => toast(`끊겼던 녹음 ${Math.floor(sec / 60)}분 ${sec % 60}초를 회의록에 복구했습니다`))).catch(() => {});
   shareSession();
   renderShell();
