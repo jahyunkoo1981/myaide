@@ -290,3 +290,5 @@ html[data-theme=dark] .hp-st.st-완료 { background: #274E3A; color: #A9E6C8; }
 html[data-theme=dark] .hp-st.st-취소 { background: #3F2222; color: #DB8686; }
 html[data-theme=dark] .hp-st.st-미정 { background: #484025; color: #FFE598; }
 html[data-theme=dark] .spinner { border-top-color: #E8743B; }
+html[data-theme=dark] .pf-crop { background: #222222; }
+html[data-theme=dark] .pf-crop::after { box-shadow: 0 0 0 999px rgba(0,0,0,0.60); }

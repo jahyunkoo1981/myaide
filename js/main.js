@@ -406,7 +406,13 @@ function visibleTabs() {
 function renderShell() {
   const nav = h('nav', { class: 'nav', 'aria-label': '메뉴' });
   const pill = h('button', { class: 'sync-pill', onclick: onPill }, h('span', { class: 'dot' }), h('span', { class: 'txt' }, '준비 중'));
-  const foot = h('div', { class: 'rail-foot' }, pill);
+  const me = h('button', { class: 'rail-me', onclick: () => go('settings'), title: '내 프로필 · 설정' }, h('span', { class: 'rail-me-ph' }), h('span', { class: 'rail-me-name' }, ''));
+  import('./profile.js').then(P => {
+    me.querySelector('.rail-me-ph').replaceWith(P.avatar({ size: 30 }));
+    const nm = async () => { const p = await P.get(); me.querySelector('.rail-me-name').textContent = p.name || '내 프로필'; };
+    nm(); P.profileEvents.addEventListener('change', nm);
+  }).catch(() => {});
+  const foot = h('div', { class: 'rail-foot' }, me, pill);
   const topActs = h('div', { class: 'brand-acts' },
     h('button', { class: 'icon-btn', onclick: lockNow, title: '잠그기', 'aria-label': '잠그기' }, icon('lock')),
     native.available ? h('button', { class: 'icon-btn', onclick: () => native.call('app.exit'), title: 'MY AIDE 종료', 'aria-label': '종료' }, icon('power')) : null);

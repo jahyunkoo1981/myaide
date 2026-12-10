@@ -1550,3 +1550,19 @@ mark.priv-tag { background: var(--pen-soft); color: var(--pen); border-radius: 4
 .ver-tag { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: var(--fog); color: var(--ink-3); font-size: 11px; font-weight: 600; letter-spacing: 0; vertical-align: middle; -webkit-text-fill-color: currentColor; background-clip: border-box; -webkit-background-clip: border-box; }
 .gate-card h1 .ver-tag { font-size: 12px; }
 .ph-head h1 .ver-tag { font-size: 12px; }
+
+/* 내 프로필 (v3.6.1) */
+.avatar { display: inline-grid; place-items: center; flex: none; border-radius: 50%; overflow: hidden; background: var(--fog-2); color: var(--ink-2); font-weight: 700; line-height: 1; border: 1px solid var(--rule); }
+.avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.rail-me { display: flex; align-items: center; gap: 9px; padding: 6px 8px; border: 0; border-radius: var(--r-s); background: transparent; color: var(--ink); font-size: 14px; font-weight: 600; cursor: pointer; text-align: left; min-width: 0; }
+.rail-me:hover { background: var(--fog-2); }
+.rail-me-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ph-head .ph-me { border: 0; padding: 0; background: transparent; border-radius: 50%; cursor: pointer; margin-right: 4px; align-self: center; }
+.pf-row { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.pf-big { font-size: 34px; }
+.pf-crop-wrap { display: grid; place-items: center; padding: 6px 0 12px; }
+.pf-crop { position: relative; overflow: hidden; border-radius: 14px; background: #222; cursor: grab; touch-action: none; user-select: none; }
+.pf-crop img { position: absolute; max-width: none; pointer-events: none; }
+.pf-crop::after { content: ''; position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 999px rgba(0,0,0,.45); pointer-events: none; }
+.pf-zoom { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+.pf-zoom input { flex: 1; }

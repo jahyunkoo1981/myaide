@@ -4,6 +4,7 @@ import { APP_VERSION } from '../version.js';
 import * as db from '../db.js';
 import { TABS, prefs, prefsEvents } from '../prefs.js';
 import { phoneMenuEditor } from './phonemenu.js';
+import * as profile from '../profile.js';
 
 const SUB = {
   schedule: async () => { const { upcoming } = await import('./schedule.js'); const n = (await upcoming(0)).filter(o => o.on === today()).length; return n ? `오늘 일정 ${n}건` : '오늘 일정 없음'; },
@@ -39,7 +40,7 @@ export async function mount(root, ctx) {
     await dialog({ title: '폰 메뉴 고르기', body: ed.el, actions: [{ label: '취소' }, { label: '저장', kind: 'primary', run: async () => (await ed.save()) ? true : false }] });
   };
   root.append(h('div', { class: 'ph' },
-    h('div', { class: 'ph-head' }, h('div', null, h('div', { class: 'ph-date' }, `${d.getMonth() + 1}월 ${d.getDate()}일 ${WEEK[d.getDay()]}요일`), h('h1', null, 'MY AIDE', h('small', { class: 'ver-tag' }, 'v' + APP_VERSION))),
+    h('div', { class: 'ph-head' }, h('button', { class: 'ph-me', onclick: () => ctx.go('settings'), 'aria-label': '내 프로필 · 설정' }, profile.avatar({ size: 44 })), h('div', { class: 'grow' }, h('div', { class: 'ph-date' }, `${d.getMonth() + 1}월 ${d.getDate()}일 ${WEEK[d.getDay()]}요일`), h('h1', null, 'MY AIDE', h('small', { class: 'ver-tag' }, 'v' + APP_VERSION))),
       h('button', { class: 'ph-edit', onclick: edit }, '메뉴 고르기')),
     grid, camIn));
   draw();

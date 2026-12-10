@@ -12,6 +12,7 @@ import { privacySection } from './privacypanel.js';
 import { phoneMenuEditor } from './phonemenu.js';
 import { receiptLearnSection } from './receiptlearnpanel.js';
 import { themeMode, applyTheme } from '../theme.js';
+import * as profile from '../profile.js';
 
 export async function mount(root) {
   const body = h('div', { class: 'pad settings' });
@@ -88,7 +89,25 @@ export async function mount(root) {
     h('p', { class: 'hint', style: { margin: 0 } }, L.enabled() ? '승인한 사용자 목록을 보고, 승인 코드를 만들거나 사용을 중지합니다.' : '다른 사람이 쓰게 하려면 사용자 관리에서 관리자 키를 만들어 승인 확인을 켜세요. 켜기 전에는 누구나 쓸 수 있습니다.'),
     h('div', { class: 'row' }, h('button', { class: 'btn small primary', onclick: () => location.hash = '#/users' }, '사용자 관리 열기'))) : null;
 
+  // 내 프로필 (사진·이름, 모든 기기 공통)
+  const prof = await profile.get();
+  const nameIn = h('input', { type: 'text', value: prof.name || '', placeholder: '예: 구자현', maxlength: 30, style: { maxWidth: '240px' },
+    onchange: async e => { await profile.save({ name: e.target.value.trim() }); toast('이름을 저장했습니다'); } });
+  const rmBtn = h('button', { class: 'btn small', hidden: !prof.photo, onclick: async () => {
+    if (!await confirmBox('프로필 사진을 뺄까요?', '빼기')) return;
+    await profile.save({ photo: '' }); rmBtn.hidden = true; toast('사진을 뺐습니다');
+  } }, '사진 빼기');
+  const profileSection = h('section', { id: 'set-profile' }, h('h2', null, '내 프로필'),
+    h('div', { class: 'pf-row' }, profile.avatar({ size: 88, cls: 'pf-big' }),
+      h('div', { class: 'col', style: { gap: '8px' } },
+        h('div', { class: 'row' }, h('button', { class: 'btn small primary', onclick: async e => {
+          try { if (await profile.pickAndCrop()) { rmBtn.hidden = false; e.target.textContent = '사진 바꾸기'; toast('프로필 사진을 저장했습니다'); } } catch (e) { toast(e.message, 'err'); }
+        } }, prof.photo ? '사진 바꾸기' : '사진 등록'), rmBtn),
+        h('label', { class: 'row', style: { gap: '6px' } }, '이름', nameIn))),
+    h('p', { class: 'hint' }, '메뉴와 홈 화면에 보입니다. 사진은 작게 줄여 내 Google Drive에 저장되고 폰·PC에 함께 적용됩니다.'));
+
   body.append(...[
+    profileSection,
     h('section', null, h('h2', null, '화면 테마'),
       h('div', { class: 'theme-cards' }, themeCard('light', '화이트', '밝은 화면'), themeCard('dark', '다크', '어두운 화면, 밤에 편함'), themeCard('system', '시스템 설정', 'PC·폰 설정을 따라 자동')),
       h('p', { class: 'hint' }, '이 기기에만 적용됩니다. PC는 화이트, 폰은 다크처럼 기기마다 다르게 쓸 수 있습니다.')),
