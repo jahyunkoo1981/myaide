@@ -38,6 +38,7 @@ const VIEWS = {
   widgets: () => import('./views/widgets.js'),
   ledger: () => import('./views/ledger.js'),
   accounts: () => import('./views/accounts.js'),
+  mydocs: () => import('./views/mydocs.js'),
   meetings: () => import('./views/meetings.js'),
   aide: () => import('./views/aide.js'),
   search: () => import('./views/search.js'),

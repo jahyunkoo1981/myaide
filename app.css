@@ -1566,3 +1566,42 @@ mark.priv-tag { background: var(--pen-soft); color: var(--pen); border-radius: 4
 .pf-crop::after { content: ''; position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 999px rgba(0,0,0,.45); pointer-events: none; }
 .pf-zoom { display: flex; align-items: center; gap: 10px; font-size: 14px; }
 .pf-zoom input { flex: 1; }
+
+/* 개인정보 (v3.7.0) */
+.md-gate { max-width: 480px; display: grid; gap: 12px; }
+.md-gate h2 { margin: 0; }
+.md-gate .muted { margin: 0; }
+.md-lock { font-size: 40px; }
+.md-steps { margin: 0; padding-left: 20px; display: grid; gap: 4px; color: var(--ink-2); font-size: 14px; }
+.md-code { font-size: 24px !important; letter-spacing: .3em; text-align: center; font-variant-numeric: tabular-nums; }
+.md-qr { width: 220px; height: 220px; background: #fff; border-radius: 12px; padding: 6px; justify-self: center; }
+.md-qr svg { width: 100%; height: 100%; display: block; }
+.md-secret { display: flex; align-items: center; gap: 10px; justify-content: center; flex-wrap: wrap; font-size: 15px; word-break: break-all; }
+.md-rec { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px 18px; margin: 12px 0; font-size: 18px; }
+.md-tools { display: flex; gap: 10px; margin-bottom: 10px; }
+.md-tools input { flex: 1; max-width: 360px; }
+.md-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0; }
+.md-chips .chip { border: 1px solid var(--rule); background: var(--paper); border-radius: 999px; padding: 4px 12px; font-size: 13px; cursor: pointer; color: var(--ink-2); }
+.md-chips .chip.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.md-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; margin: 14px 0; }
+.md-card { display: flex; flex-direction: column; text-align: left; padding: 0; overflow: hidden; border: 1px solid var(--rule); border-radius: 14px; background: var(--paper); cursor: pointer; color: var(--ink); }
+.md-card:hover { border-color: var(--pen); }
+.md-card img, .md-noimg { width: 100%; height: 120px; object-fit: cover; display: grid; place-items: center; background: var(--fog-2); color: var(--ink-3); font-weight: 700; }
+.md-cbody { padding: 10px 12px 12px; display: grid; gap: 3px; }
+.md-ctitle { font-weight: 700; font-size: 15px; }
+.md-cmeta { font-size: 13px; color: var(--ink-3); }
+.md-exp { font-size: 12px; font-weight: 700; color: #B26B00; }
+.md-exp.over { color: #C0392B; }
+.md-info { display: grid; gap: 8px; margin-bottom: 14px; }
+.md-irow { display: grid; grid-template-columns: 70px 1fr; gap: 10px; align-items: center; }
+.md-numrow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.md-num { font-size: 17px; }
+.md-memo { white-space: pre-wrap; background: var(--fog-2); border-radius: 10px; padding: 10px 12px; font-size: 14px; }
+.md-files { display: grid; gap: 6px; margin: 6px 0; }
+.md-file { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--rule); border-radius: 10px; font-size: 14px; }
+.md-file.new { border-style: dashed; }
+.md-view { max-height: 70vh; overflow: auto; }
+.md-view img { width: 100%; height: auto; display: block; }
+.md-pdf { width: 100%; height: 70vh; border: 0; }
+.md-form { display: grid; gap: 4px; }
+@media (max-width: 640px) { .md-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; } .md-card img, .md-noimg { height: 96px; } }

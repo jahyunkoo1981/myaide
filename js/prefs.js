@@ -23,6 +23,7 @@ export const TABS = [
   { key: 'aimd', label: 'VisualCode', icon: 'code', group: 'personal' },
   { key: 'masker', label: '문서 가리기', icon: 'shield', group: 'personal' },
   { key: 'accounts', label: '계정정보', icon: 'accounts', group: 'personal' },
+  { key: 'mydocs', label: '개인정보', icon: 'idcard', group: 'personal' },
   { key: 'backup', label: '백업', icon: 'backup', group: 'system' },
   { key: 'widgets', label: '바탕화면 위젯', icon: 'widget', group: 'system' },
   { key: 'devtools', label: '개발도구', icon: 'devtools', group: 'system' }
