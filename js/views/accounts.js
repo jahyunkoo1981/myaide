@@ -55,6 +55,10 @@ export async function mount(root) {
   const inWidget = document.body.classList.contains('widget');
   let viewMode = inWidget ? 'list' : (localStorage.getItem('myaide.accView') || 'tiles');
   let ordering = false;
+  // 업무용 / 개인용 구분 (예전 계정은 구분이 없으면 업무용으로 봄)
+  const kindOf = a => a.kind === '개인' ? '개인' : '업무';
+  let kindFilt = localStorage.getItem('myaide.accKind' + (inWidget ? '.w' : '')) || '전체';
+  let shownNow = [];
   let items = [];
   let lastQ = '';
 
@@ -82,27 +86,42 @@ export async function mount(root) {
       h('button', { class: 'btn small primary', onclick: () => edit(null) }, inWidget ? '+ 추가' : '+ 계정 추가')].filter(Boolean));
     head.classList.toggle('acc-head', true);
     if (viewMode === 'list') ordering = false;
+    const seg = h('div', { class: 'seg acc-kind' });
     const grid = h('div', { class: viewMode === 'list' || ordering ? 'acc-list' : 'tiles' });
     const render = () => {
       lastQ = search.value;
       const q = search.value.trim().toLowerCase();
-      const shown = items.filter(i => !q || [i.name, i.user, i.url, i.memo].some(v => (v || '').toLowerCase().includes(q)));
+      [...seg.children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === kindFilt)));
+      const shown = items.filter(i => (kindFilt === '전체' || kindOf(i) === kindFilt) && (!q || [i.name, i.user, i.url, i.memo].some(v => (v || '').toLowerCase().includes(q))));
+      shownNow = shown;
       const make = ordering ? orderRow : (viewMode === 'list' ? row : tile);
       grid.replaceChildren(...(shown.length ? shown.map((a, i) => make(a, i, !q)) : [h('div', { class: 'empty' }, h('b', null, q ? '찾는 계정이 없습니다' : '저장한 계정이 없습니다'), q ? '' : '‘+ 계정 추가’로 자주 쓰는 사이트와 프로그램 계정을 모아 두세요.')]));
     };
     search.addEventListener('input', render);
     refreshRows = render;
+    const cnt = k => k === '전체' ? items.length : items.filter(i => kindOf(i) === k).length;
+    seg.replaceChildren(...['전체', '업무', '개인'].map(k => h('button', { type: 'button', 'data-k': k, onclick: () => {
+      kindFilt = k; try { localStorage.setItem('myaide.accKind' + (inWidget ? '.w' : ''), k); } catch { } render();
+    } }, k === '전체' ? `전체 ${cnt(k)}` : `${k}용 ${cnt(k)}`)));
     body.replaceChildren(...[ordering ? h('p', { class: 'hint', style: { marginBottom: '10px' } }, '▲ ▼ 를 눌러 순서를 바꾸세요. 바꾼 순서는 모든 기기와 위젯에 똑같이 적용됩니다.')
       : (viewMode === 'list' && !inWidget ? h('p', { class: 'hint', style: { marginBottom: '10px' } }, '이름을 누르면 버튼이 나옵니다. 끌어서 순서를 바꿀 수 있습니다' + (native.available ? '.' : '. 프로그램 실행은 Windows 앱에서 쓸 수 있습니다.'))
-        : (!native.available && !inWidget ? h('p', { class: 'hint', style: { marginBottom: '14px' } }, '프로그램 실행은 Windows 앱에서 쓸 수 있습니다.') : null)), grid].filter(Boolean));
+        : (!native.available && !inWidget ? h('p', { class: 'hint', style: { marginBottom: '14px' } }, '프로그램 실행은 Windows 앱에서 쓸 수 있습니다.') : null)), seg, grid].filter(Boolean));
     render();
   }
 
-  const move = async (a, d) => {
-    const i = items.findIndex(x => x.id === a.id), j = i + d;
-    if (i < 0 || j < 0 || j >= items.length) return;
-    [items[i], items[j]] = [items[j], items[i]];
+  // 보이는 목록(구분·검색 적용) 안에서 from → to로 옮기고, 전체 순서의 같은 자리들에 다시 채움.
+  const reorderShown = async (from, to) => {
+    const sub = [...shownNow];
+    if (from < 0 || to < 0 || from >= sub.length || to >= sub.length || from === to) return;
+    const [m] = sub.splice(from, 1); sub.splice(to, 0, m);
+    const ids = new Set(sub.map(x => x.id));
+    const slots = items.map((x, k) => ids.has(x.id) ? k : -1).filter(k => k >= 0);
+    slots.forEach((k, n) => { items[k] = sub[n]; });
     await saveOrder();
+  };
+  const move = async (a, d) => {
+    const i = shownNow.findIndex(x => x.id === a.id);
+    await reorderShown(i, i + d);
   };
   const orderRow = a => h('div', { class: 'acc-row ordering' },
     h('span', { class: 'fav' }, (a.name || '?').slice(0, 1).toUpperCase()),
@@ -111,7 +130,28 @@ export async function mount(root) {
       h('button', { class: 'ibtn', title: '위로', 'aria-label': (a.name || '') + ' 위로', onclick: () => move(a, -1) }, '▲'),
       h('button', { class: 'ibtn', title: '아래로', 'aria-label': (a.name || '') + ' 아래로', onclick: () => move(a, 1) }, '▼')));
 
-  const runProgram = a => native.call('shell.run', { path: a.program }).then(() => toast('‘' + (a.name || '프로그램') + '’을 실행했습니다')).catch(e => toast(e.message, 'err'));
+  // 폴더가 연결돼 있으면 Windows 앱이 그 안의 실행 파일 목록을 돌려준다 → 하나 고르면 실행하고, 다음부터 바로 실행되도록 그 파일로 바꿔 저장.
+  const runProgram = async a => {
+    if (!a.program && !a.exe) return;
+    try {
+      const r = await native.call('shell.run', { path: a.program || '', name: a.exe || '' });
+      if (r && Array.isArray(r.choose)) {
+        const pick = await dialog({
+          title: '어떤 프로그램을 실행할까요?',
+          body: [h('p', { class: 'muted' }, '연결된 경로가 폴더라서 안에 있는 프로그램을 찾았습니다. 고른 프로그램이 이 계정에 저장되어 다음부터는 바로 실행됩니다.')],
+          actions: [{ label: '취소', value: null }, ...r.choose.map(c => ({ label: c.name, kind: 'primary', value: c.path }))]
+        });
+        if (!pick || typeof pick !== 'string') return;
+        await native.call('shell.run', { path: pick });
+        const exe = pick.split(/[\\/]/).pop().replace(/\.(lnk|exe|url|appref-ms|bat|cmd)$/i, '');
+        await db.put('accounts', a.id, { box: await vault.seal({ ...stripId(a), exe }) });
+        toast('실행했습니다. 다음부터 이 프로그램이 바로 실행됩니다');
+        return;
+      }
+      toast('‘' + (a.name || '프로그램') + '’을 실행했습니다');
+    } catch (e) { toast(e.message, 'err'); }
+  };
+  const stripId = a => { const { id, broken, ...rest } = a; return rest; };
   const copyPw = a => { copyText(a.password, '비밀번호를 복사했습니다 (30초 뒤 지워짐)'); clearLater(a.password); };
   const del = async a => { if (await confirmBox(`‘${a.name || '이름 없음'}’ 계정을 삭제할까요? 저장한 아이디·비밀번호가 모든 기기에서 지워집니다.`, '삭제', true)) { await db.remove('accounts', a.id); toast('삭제했습니다'); } };
   const SVG = {
@@ -137,13 +177,14 @@ export async function mount(root) {
         onkeydown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openId = open ? null : a.id; refreshRows(); } } },
         h('span', { class: 'acc-no' }, String(i + 1)),
         h('b', { class: 'acc-name' }, a.name || '이름 없음'),
+        kindFilt === '전체' ? h('span', { class: 'acc-tag k' + (kindOf(a) === '개인' ? 'p' : 'w') }, kindOf(a)) : null,
         h('span', { class: 'acc-chev', 'aria-hidden': 'true' }, open ? '▴' : '▾')),
       open ? h('div', { class: 'acc-more' },
         a.user ? h('div', { class: 'acc-user' }, a.user) : null,
         a.memo ? h('div', { class: 'acc-memo' }, a.memo) : null,
         h('div', { class: 'acc-btns' }, ...[
           a.url ? h('button', { class: 'btn small', onclick: () => window.open(a.url, '_blank', 'noopener') }, '사이트 열기') : null,
-          a.program && native.available ? h('button', { class: 'btn small', onclick: () => runProgram(a) }, '프로그램 실행') : null,
+          (a.program || a.exe) && native.available ? h('button', { class: 'btn small', onclick: () => runProgram(a) }, '프로그램 실행') : null,
           a.user ? h('button', { class: 'btn small', onclick: () => copyText(a.user, '아이디를 복사했습니다') }, '아이디 복사') : null,
           a.password ? h('button', { class: 'btn small', onclick: () => copyPw(a) }, '비밀번호 복사') : null,
           h('button', { class: 'btn small ghost', onclick: () => edit(a) }, '편집'),
@@ -181,8 +222,7 @@ export async function mount(root) {
       el.classList.remove('dragging');
       s0.rows.forEach(r => r.style.transform = '');
       if (s0.to == null || s0.to === s0.from) return;
-      const [m] = items.splice(s0.from, 1); items.splice(s0.to, 0, m);
-      await saveOrder();
+      await reorderShown(s0.from, s0.to);
       drawTiles();
     };
     const block = e => { if (st && st.on) e.preventDefault(); };
@@ -208,12 +248,13 @@ export async function mount(root) {
   }
 
   const tile = a => h('div', { class: 'tile' },
-    h('div', { class: 'name' }, h('span', { class: 'fav' }, (a.name || '?').slice(0, 1).toUpperCase()), a.name || '이름 없음'),
+    h('div', { class: 'name' }, h('span', { class: 'fav' }, (a.name || '?').slice(0, 1).toUpperCase()), a.name || '이름 없음',
+      h('span', { class: 'acc-tag k' + (kindOf(a) === '개인' ? 'p' : 'w') }, kindOf(a))),
     a.user ? h('div', { class: 'user' }, a.user) : null,
     a.memo ? h('div', { class: 'muted', style: { fontSize: '13px' } }, a.memo) : null,
     h('div', { class: 'acts' },
       a.url ? h('button', { class: 'btn small', onclick: () => window.open(a.url, '_blank', 'noopener') }, '사이트 열기') : null,
-      a.program && native.available ? h('button', { class: 'btn small', onclick: () => runProgram(a) }, '프로그램 실행') : null,
+      (a.program || a.exe) && native.available ? h('button', { class: 'btn small', onclick: () => runProgram(a) }, '프로그램 실행') : null,
       a.user ? h('button', { class: 'btn small', onclick: () => copyText(a.user, '아이디를 복사했습니다') }, '아이디 복사') : null,
       a.password ? h('button', { class: 'btn small', onclick: () => copyPw(a) }, '비밀번호 복사') : null,
       h('button', { class: 'btn small ghost', onclick: () => edit(a) }, '편집'),
@@ -224,22 +265,29 @@ export async function mount(root) {
   }, 30000);
 
   async function edit(a) {
-    const f = { name: '', user: '', password: '', url: '', program: '', memo: '', ...(a || {}) };
+    const f = { name: '', user: '', password: '', url: '', program: '', exe: '', memo: '', ...(a || {}) };
+    let kind = a ? kindOf(a) : (kindFilt === '개인' ? '개인' : '업무');
+    const kindSeg = h('div', { class: 'seg' }, ...['업무', '개인'].map(k => h('button', { type: 'button', 'data-k': k, 'aria-pressed': String(k === kind), onclick: () => {
+      kind = k; [...kindSeg.children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === k)));
+    } }, k + '용')));
     const name = h('input', { type: 'text', value: f.name, placeholder: '예: SAP, 사내 메일, 네이버' });
     const user = h('input', { type: 'text', value: f.user, autocomplete: 'off' });
     const pw = h('input', { type: 'password', value: f.password, autocomplete: 'new-password' });
     const show = h('button', { class: 'btn small', type: 'button', onclick: () => { pw.type = pw.type === 'password' ? 'text' : 'password'; show.textContent = pw.type === 'password' ? '보기' : '숨기기'; } }, '보기');
     const url = h('input', { type: 'url', value: f.url, placeholder: 'https://' });
-    const program = h('input', { type: 'text', value: f.program, placeholder: 'C:\\Program Files\\…\\app.exe 또는 바로가기(.lnk)' });
+    const program = h('input', { type: 'text', value: f.program, placeholder: 'C:\\Program Files\\…\\app.exe, 바로가기(.lnk) 또는 폴더' });
+    const exe = h('input', { type: 'text', value: f.exe, placeholder: '예: SAP Logon, saplogon.exe' });
     const pick = native.available ? h('button', { class: 'btn small', type: 'button', onclick: async () => { const p = await native.call('shell.pickProgram').catch(() => null); if (p) program.value = p; } }, '찾아보기') : null;
     const memo = h('textarea', { rows: 2 }, f.memo);
     const err = h('p', { class: 'error' });
     const r = await dialog({
       title: a ? '계정 편집' : '계정 추가',
-      body: [h('label', { class: 'field' }, '이름', name), h('label', { class: 'field' }, '아이디 또는 이메일', user),
+      body: [h('div', { class: 'field' }, '구분', kindSeg), h('label', { class: 'field' }, '이름', name), h('label', { class: 'field' }, '아이디 또는 이메일', user),
         h('label', { class: 'field' }, '비밀번호', h('div', { class: 'row', style: { flexWrap: 'nowrap' } }, pw, show)),
         h('label', { class: 'field' }, '웹사이트 주소 (선택)', url),
         h('label', { class: 'field' }, '프로그램 또는 바로가기 (선택, Windows 앱)', h('div', { class: 'row', style: { flexWrap: 'nowrap' } }, program, pick)),
+        h('label', { class: 'field' }, '실행 파일 이름 (선택)', exe,
+          h('span', { class: 'hint' }, '이름만 적어도 위 폴더 → 시작 메뉴 → 바탕화면에서 찾아 바로 실행합니다.')),
         h('label', { class: 'field' }, '참고 메모', memo), err],
       onOpen: () => name.focus(),
       actions: [
@@ -248,7 +296,7 @@ export async function mount(root) {
         { label: '저장', kind: 'primary', value: 'ok', run: async () => {
           if (!name.value.trim()) { err.textContent = '이름을 입력해 주세요.'; return false; }
           let u = url.value.trim(); if (u && !/^https?:\/\//i.test(u)) u = 'https://' + u;
-          await db.put('accounts', a ? a.id : uid(), { box: await vault.seal({ name: name.value.trim(), user: user.value.trim(), password: pw.value, url: u, program: program.value.trim(), memo: memo.value.trim() }) });
+          await db.put('accounts', a ? a.id : uid(), { box: await vault.seal({ name: name.value.trim(), user: user.value.trim(), password: pw.value, url: u, program: program.value.trim(), exe: exe.value.trim(), kind, memo: memo.value.trim() }) });
         } }
       ].filter(Boolean)
     });

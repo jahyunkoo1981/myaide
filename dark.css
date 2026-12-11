@@ -296,3 +296,5 @@ html[data-theme=dark] .md-qr { background: #1D1D1D; }
 html[data-theme=dark] .md-exp { color: #FFCA79; }
 html[data-theme=dark] .md-exp.over { color: #E18278; }
 html[data-theme=dark] .ibtn.danger:hover { color: #E18278; }
+html[data-theme=dark] .acc-tag.kp { background: #443224; color: #EBAE86; }
+html[data-theme=dark] html[data-theme=dark] .acc-tag.kp { background: #4A2E1C; color: #F8CBAB; }
