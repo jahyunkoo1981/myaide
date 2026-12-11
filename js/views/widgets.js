@@ -3,7 +3,7 @@ import { h, icon, toast } from '../util.js';
 import { native } from '../native.js';
 import { TABS, FIXED } from '../prefs.js';
 
-const WCOLORS = [['', '기본'], ['#EEF0FD', '라벤더'], ['#E6F5EF', '민트'], ['#FDF3E7', '피치'], ['#FBEEF1', '로즈'], ['#E8F4FA', '하늘'], ['#FFF7DA', '레몬'], ['#F3F4F9', '그레이']];
+const WCOLORS = [['', '기본'], ['#EEF0FD', '라벤더'], ['#E6F5EF', '민트'], ['#FDF3E7', '피치'], ['#FBEEF1', '로즈'], ['#E8F4FA', '하늘'], ['#FFF7DA', '레몬'], ['#F3F4F9', '그레이'], ['#2A2E3A', '차콜'], ['#1D2A3F', '네이비'], ['#2C2438', '다크 퍼플'], ['#17181C', '블랙']];
 // Every menu can float on the desktop (this settings page itself excluded).
 const SKIP = new Set(['widgets']);
 

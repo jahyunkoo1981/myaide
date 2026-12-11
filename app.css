@@ -1605,3 +1605,23 @@ mark.priv-tag { background: var(--pen-soft); color: var(--pen); border-radius: 4
 .md-pdf { width: 100%; height: 70vh; border: 0; }
 .md-form { display: grid; gap: 4px; }
 @media (max-width: 640px) { .md-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; } .md-card img, .md-noimg { height: 96px; } }
+
+/* 계정정보 간단히 보기 · 순서 (v3.7.1) */
+.acc-head .acc-search { max-width: 260px; flex: 1 1 140px; min-width: 0; }
+.acc-list { display: grid; gap: 4px; }
+.acc-row { display: flex; align-items: center; gap: 10px; padding: 6px 8px 6px 10px; border: 1px solid var(--rule); border-radius: 10px; background: var(--paper); min-height: 42px; }
+.acc-row .fav { width: 24px; height: 24px; border-radius: 7px; background: var(--gs, var(--pen-soft)); color: var(--g, var(--pen)); display: grid; place-items: center; font-weight: 800; font-size: 12px; flex: none; }
+.acc-txt { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 8px; overflow: hidden; white-space: nowrap; }
+.acc-txt b { font-size: 14px; overflow: hidden; text-overflow: ellipsis; flex: none; max-width: 60%; }
+.acc-txt span { font-size: 12.5px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; }
+.acc-acts { display: flex; gap: 2px; flex: none; }
+.ibtn { width: 30px; height: 30px; display: grid; place-items: center; border: 0; border-radius: 8px; background: transparent; color: var(--ink-2); cursor: pointer; font-size: 12px; padding: 0; }
+.ibtn:hover { background: var(--fog-2); color: var(--ink); }
+.ibtn.quiet { color: var(--ink-3); }
+.ibtn.danger:hover { color: #C0392B; }
+.acc-row.ordering { cursor: default; }
+body.widget .acc-head { flex-wrap: nowrap; gap: 6px; }
+body.widget .acc-head h1 { display: none; }
+body.widget .acc-row { padding: 4px 6px 4px 8px; min-height: 36px; border-radius: 8px; }
+body.widget .acc-list { gap: 3px; }
+@media (max-width: 340px) { .acc-txt span { display: none; } }

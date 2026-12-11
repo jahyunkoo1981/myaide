@@ -8,7 +8,6 @@ export async function mount(root) {
   const head = h('div', { class: 'view-head' }, h('h1', null, '계정정보'));
   const body = h('div', { class: 'pad' });
   root.append(head, body);
-  let armedId = null;
 
   const draw = async () => {
     if (!await vault.exists()) {
@@ -52,44 +51,101 @@ export async function mount(root) {
     pw.focus();
   }
 
-  async function drawTiles() {
+  // 보기 방식: 'tiles'(카드) / 'list'(한 줄씩, 간단히). 바탕화면 위젯은 항상 간단히.
+  const inWidget = document.body.classList.contains('widget');
+  let viewMode = inWidget ? 'list' : (localStorage.getItem('myaide.accView') || 'tiles');
+  let ordering = false;
+  let items = [];
+  let lastQ = '';
+
+  async function loadItems() {
     const rows = await db.all('accounts');
-    const items = [];
-    for (const r of rows) { try { items.push({ id: r.id, ...(await vault.open(r.box)) }); } catch { items.push({ id: r.id, name: '(열 수 없는 항목)', broken: true }); } }
-    items.sort((a, b) => (a.name || '').localeCompare(b.name || '', 'ko'));
-    const search = h('input', { type: 'search', placeholder: '계정 검색', style: { maxWidth: '260px' } });
-    head.replaceChildren(h('h1', null, '계정정보'), search,
-      h('button', { class: 'btn small', onclick: () => { vault.lock(); } }, '잠그기'),
-      h('button', { class: 'btn small primary', onclick: () => edit(null) }, '+ 계정 추가'));
-    const grid = h('div', { class: 'tiles' });
-    const hint = native.available
-      ? h('p', { class: 'hint', style: { marginBottom: '14px' } }, '타일에서 ‘자동 입력’을 누른 뒤, 로그인 화면의 칸을 클릭하고 ', h('span', { class: 'kbd' }, 'Ctrl+Shift+F7'), ' 아이디, ', h('span', { class: 'kbd' }, 'Ctrl+Shift+F8'), ' 비밀번호를 입력합니다. 2분 뒤 자동으로 해제됩니다.')
-      : h('p', { class: 'hint', style: { marginBottom: '14px' } }, '단축키 자동 입력과 프로그램 실행은 Windows 앱에서 쓸 수 있습니다.');
+    const list = [];
+    for (const r of rows) { try { list.push({ id: r.id, ...(await vault.open(r.box)) }); } catch { list.push({ id: r.id, name: '(열 수 없는 항목)', broken: true }); } }
+    const ord = ((await db.get('settings', 'accountsOrder')) || {}).ids || [];
+    const pos = new Map(ord.map((id, i) => [id, i]));
+    // 순서를 정한 계정이 먼저, 나머지(새로 추가한 것)는 이름순으로 뒤에
+    list.sort((a, b) => (pos.has(a.id) ? pos.get(a.id) : 1e6) - (pos.has(b.id) ? pos.get(b.id) : 1e6) || (a.name || '').localeCompare(b.name || '', 'ko'));
+    items = list;
+  }
+  const saveOrder = () => db.put('settings', 'accountsOrder', { ids: items.map(i => i.id) });
+
+  async function drawTiles() {
+    await loadItems();
+    const search = h('input', { type: 'search', placeholder: '계정 검색', value: lastQ, class: 'acc-search' });
+    const modeBtn = inWidget ? null : h('button', { class: 'btn small', title: '보기 방식 바꾸기', onclick: () => {
+      viewMode = viewMode === 'list' ? 'tiles' : 'list'; try { localStorage.setItem('myaide.accView', viewMode); } catch { } drawTiles();
+    } }, viewMode === 'list' ? '카드로 보기' : '간단히 보기');
+    const orderBtn = h('button', { class: 'btn small' + (ordering ? ' primary' : ''), onclick: () => { ordering = !ordering; drawTiles(); } }, ordering ? '순서 완료' : '순서 바꾸기');
+    head.replaceChildren(...[h('h1', null, '계정정보'), search, modeBtn, orderBtn,
+      inWidget ? null : h('button', { class: 'btn small', onclick: () => { vault.lock(); } }, '잠그기'),
+      h('button', { class: 'btn small primary', onclick: () => edit(null) }, inWidget ? '+ 추가' : '+ 계정 추가')].filter(Boolean));
+    head.classList.toggle('acc-head', true);
+    const grid = h('div', { class: viewMode === 'list' || ordering ? 'acc-list' : 'tiles' });
     const render = () => {
+      lastQ = search.value;
       const q = search.value.trim().toLowerCase();
       const shown = items.filter(i => !q || [i.name, i.user, i.url, i.memo].some(v => (v || '').toLowerCase().includes(q)));
-      grid.replaceChildren(...(shown.length ? shown.map(tile) : [h('div', { class: 'empty' }, h('b', null, q ? '찾는 계정이 없습니다' : '저장한 계정이 없습니다'), q ? '' : '‘+ 계정 추가’로 자주 쓰는 사이트와 프로그램 계정을 모아 두세요.')]));
+      const make = ordering ? orderRow : (viewMode === 'list' ? row : tile);
+      grid.replaceChildren(...(shown.length ? shown.map(make) : [h('div', { class: 'empty' }, h('b', null, q ? '찾는 계정이 없습니다' : '저장한 계정이 없습니다'), q ? '' : '‘+ 계정 추가’로 자주 쓰는 사이트와 프로그램 계정을 모아 두세요.')]));
     };
     search.addEventListener('input', render);
-    body.replaceChildren(hint, grid);
+    body.replaceChildren(...[ordering ? h('p', { class: 'hint', style: { marginBottom: '10px' } }, '▲ ▼ 를 눌러 순서를 바꾸세요. 바꾼 순서는 모든 기기와 위젯에 똑같이 적용됩니다.')
+      : (!native.available && !inWidget ? h('p', { class: 'hint', style: { marginBottom: '14px' } }, '프로그램 실행은 Windows 앱에서 쓸 수 있습니다.') : null), grid].filter(Boolean));
     render();
   }
 
+  const move = async (a, d) => {
+    const i = items.findIndex(x => x.id === a.id), j = i + d;
+    if (i < 0 || j < 0 || j >= items.length) return;
+    [items[i], items[j]] = [items[j], items[i]];
+    await saveOrder();
+  };
+  const orderRow = a => h('div', { class: 'acc-row ordering' },
+    h('span', { class: 'fav' }, (a.name || '?').slice(0, 1).toUpperCase()),
+    h('div', { class: 'acc-txt' }, h('b', null, a.name || '이름 없음')),
+    h('div', { class: 'acc-acts' },
+      h('button', { class: 'ibtn', title: '위로', 'aria-label': (a.name || '') + ' 위로', onclick: () => move(a, -1) }, '▲'),
+      h('button', { class: 'ibtn', title: '아래로', 'aria-label': (a.name || '') + ' 아래로', onclick: () => move(a, 1) }, '▼')));
+
+  const runProgram = a => native.call('shell.run', { path: a.program }).then(() => toast('‘' + (a.name || '프로그램') + '’을 실행했습니다')).catch(e => toast(e.message, 'err'));
+  const copyPw = a => { copyText(a.password, '비밀번호를 복사했습니다 (30초 뒤 지워짐)'); clearLater(a.password); };
+  const del = async a => { if (await confirmBox(`‘${a.name || '이름 없음'}’ 계정을 삭제할까요? 저장한 아이디·비밀번호가 모든 기기에서 지워집니다.`, '삭제', true)) { await db.remove('accounts', a.id); toast('삭제했습니다'); } };
+  const SVG = {
+    site: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>',
+    run: '<path d="M8 5.5v13l10.5-6.5z"/>',
+    user: '<circle cx="12" cy="8" r="3.6"/><path d="M4.8 20c.9-3.6 3.6-5.6 7.2-5.6s6.3 2 7.2 5.6"/>',
+    key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l8.5-8.5M16.5 6.5l2.5 2.5M14 9l2 2"/>',
+    edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+    del: '<path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13"/>'
+  };
+  const ib = (k, label, fn, cls = '') => {
+    const b = h('button', { class: 'ibtn ' + cls, title: label, 'aria-label': label, onclick: fn });
+    b.innerHTML = `<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SVG[k]}</svg>`;
+    return b;
+  };
+  const row = a => h('div', { class: 'acc-row' },
+    h('span', { class: 'fav' }, (a.name || '?').slice(0, 1).toUpperCase()),
+    h('div', { class: 'acc-txt', title: [a.name, a.user, a.memo].filter(Boolean).join('\n') }, h('b', null, a.name || '이름 없음'), a.user ? h('span', null, a.user) : null),
+    h('div', { class: 'acc-acts' }, ...[
+      a.url ? ib('site', '사이트 열기', () => window.open(a.url, '_blank', 'noopener')) : null,
+      a.program && native.available ? ib('run', '프로그램 실행', () => runProgram(a)) : null,
+      a.user ? ib('user', '아이디 복사', () => copyText(a.user, '아이디를 복사했습니다')) : null,
+      a.password ? ib('key', '비밀번호 복사', () => copyPw(a)) : null,
+      ib('edit', '편집', () => edit(a), 'quiet'),
+      ib('del', '삭제', () => del(a), 'quiet danger')].filter(Boolean)));
+
   const tile = a => h('div', { class: 'tile' },
-    h('div', { class: 'name' }, h('span', { class: 'fav' }, (a.name || '?').slice(0, 1).toUpperCase()), a.name || '이름 없음', armedId === a.id ? h('span', { class: 'today', style: { background: 'var(--marker)', fontSize: '12px', padding: '0 6px', borderRadius: '3px' } }, '입력 준비됨') : null),
+    h('div', { class: 'name' }, h('span', { class: 'fav' }, (a.name || '?').slice(0, 1).toUpperCase()), a.name || '이름 없음'),
     a.user ? h('div', { class: 'user' }, a.user) : null,
     a.memo ? h('div', { class: 'muted', style: { fontSize: '13px' } }, a.memo) : null,
     h('div', { class: 'acts' },
       a.url ? h('button', { class: 'btn small', onclick: () => window.open(a.url, '_blank', 'noopener') }, '사이트 열기') : null,
-      a.program && native.available ? h('button', { class: 'btn small', onclick: () => native.call('shell.run', { path: a.program }).catch(e => toast(e.message, 'err')) }, '프로그램 실행') : null,
+      a.program && native.available ? h('button', { class: 'btn small', onclick: () => runProgram(a) }, '프로그램 실행') : null,
       a.user ? h('button', { class: 'btn small', onclick: () => copyText(a.user, '아이디를 복사했습니다') }, '아이디 복사') : null,
-      a.password ? h('button', { class: 'btn small', onclick: () => { copyText(a.password, '비밀번호를 복사했습니다 (30초 뒤 지워짐)'); clearLater(a.password); } }, '비밀번호 복사') : null,
-      native.available && (a.user || a.password) ? h('button', { class: 'btn small', onclick: async () => {
-        try { await native.call('accounts.arm', { user: a.user || '', password: a.password || '' }); armedId = a.id; toast('자동 입력 준비 · 로그인 칸 클릭 후 Ctrl+Shift+F7 / F8'); drawTiles(); setTimeout(() => { if (armedId === a.id) { armedId = null; drawTiles(); } }, 120000); }
-        catch (e) { toast(e.message, 'err'); }
-      } }, '자동 입력') : null,
+      a.password ? h('button', { class: 'btn small', onclick: () => copyPw(a) }, '비밀번호 복사') : null,
       h('button', { class: 'btn small ghost', onclick: () => edit(a) }, '편집'),
-      h('button', { class: 'btn small ghost danger', onclick: async () => { if (await confirmBox(`‘${a.name || '이름 없음'}’ 계정을 삭제할까요? 저장한 아이디·비밀번호가 모든 기기에서 지워집니다.`, '삭제', true)) { await db.remove('accounts', a.id); toast('삭제했습니다'); } } }, '삭제')));
+      h('button', { class: 'btn small ghost danger', onclick: () => del(a) }, '삭제')));
 
   const clearLater = pw => setTimeout(async () => {
     try { if (await navigator.clipboard.readText() === pw) await navigator.clipboard.writeText(''); } catch {}
@@ -125,9 +181,10 @@ export async function mount(root) {
       ].filter(Boolean)
     });
     if (r === 'ok') toast('저장했습니다');
+    if (r === 'ok' || r === 'x') drawTiles();
   }
 
-  const onChange = e => { if (['accounts', 'vault'].includes(e.detail.col) && vault.isOpen()) drawTiles(); };
+  const onChange = e => { if ((['accounts', 'vault'].includes(e.detail.col) || (e.detail.col === 'settings' && e.detail.id === 'accountsOrder')) && vault.isOpen() && !vault.autoUnlocked && !document.querySelector('dialog[open]')) drawTiles(); };
   const onVault = () => draw();
   db.events.addEventListener('change', onChange);
   vault.vaultEvents.addEventListener('change', onVault);

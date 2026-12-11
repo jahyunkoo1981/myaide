@@ -371,7 +371,14 @@ async function shareSession() {
 // A widget window shows one menu. It never signs in by itself: it opens while MY AIDE is logged in.
 async function bootWidget(key) {
   document.body.classList.add('widget');
-  const tint = c => { if (c && /^#[0-9a-f]{6}$/i.test(c)) document.body.style.setProperty('--wbg', c); else document.body.style.removeProperty('--wbg'); };
+  // 위젯 색. 어두운 색을 고르면 그 위젯만 다크 테마로 (글자를 밝게).
+  const tint = c => {
+    const ok = c && /^#[0-9a-f]{6}$/i.test(c);
+    if (ok) document.body.style.setProperty('--wbg', c); else document.body.style.removeProperty('--wbg');
+    const lum = ok ? (n => 0.2126 * n[0] + 0.7152 * n[1] + 0.0722 * n[2])([1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255)) : 1;
+    if (ok && lum < 0.35) { document.documentElement.dataset.theme = 'dark'; document.body.classList.add('wdark'); }
+    else { document.body.classList.remove('wdark'); applyTheme(); }
+  };
   tint(new URLSearchParams(location.search).get('color'));
   native.on('widgetColor', d => tint(d && d.color));
   mode = await db.kvGet('mode');
