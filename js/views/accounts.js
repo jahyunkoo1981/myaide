@@ -77,21 +77,24 @@ export async function mount(root) {
       viewMode = viewMode === 'list' ? 'tiles' : 'list'; try { localStorage.setItem('myaide.accView', viewMode); } catch { } drawTiles();
     } }, viewMode === 'list' ? '카드로 보기' : '간단히 보기');
     const orderBtn = h('button', { class: 'btn small' + (ordering ? ' primary' : ''), onclick: () => { ordering = !ordering; drawTiles(); } }, ordering ? '순서 완료' : '순서 바꾸기');
-    head.replaceChildren(...[h('h1', null, '계정정보'), search, modeBtn, orderBtn,
+    head.replaceChildren(...[h('h1', null, '계정정보'), search, modeBtn, viewMode === 'list' ? null : orderBtn,
       inWidget ? null : h('button', { class: 'btn small', onclick: () => { vault.lock(); } }, '잠그기'),
       h('button', { class: 'btn small primary', onclick: () => edit(null) }, inWidget ? '+ 추가' : '+ 계정 추가')].filter(Boolean));
     head.classList.toggle('acc-head', true);
+    if (viewMode === 'list') ordering = false;
     const grid = h('div', { class: viewMode === 'list' || ordering ? 'acc-list' : 'tiles' });
     const render = () => {
       lastQ = search.value;
       const q = search.value.trim().toLowerCase();
       const shown = items.filter(i => !q || [i.name, i.user, i.url, i.memo].some(v => (v || '').toLowerCase().includes(q)));
       const make = ordering ? orderRow : (viewMode === 'list' ? row : tile);
-      grid.replaceChildren(...(shown.length ? shown.map(make) : [h('div', { class: 'empty' }, h('b', null, q ? '찾는 계정이 없습니다' : '저장한 계정이 없습니다'), q ? '' : '‘+ 계정 추가’로 자주 쓰는 사이트와 프로그램 계정을 모아 두세요.')]));
+      grid.replaceChildren(...(shown.length ? shown.map((a, i) => make(a, i, !q)) : [h('div', { class: 'empty' }, h('b', null, q ? '찾는 계정이 없습니다' : '저장한 계정이 없습니다'), q ? '' : '‘+ 계정 추가’로 자주 쓰는 사이트와 프로그램 계정을 모아 두세요.')]));
     };
     search.addEventListener('input', render);
+    refreshRows = render;
     body.replaceChildren(...[ordering ? h('p', { class: 'hint', style: { marginBottom: '10px' } }, '▲ ▼ 를 눌러 순서를 바꾸세요. 바꾼 순서는 모든 기기와 위젯에 똑같이 적용됩니다.')
-      : (!native.available && !inWidget ? h('p', { class: 'hint', style: { marginBottom: '14px' } }, '프로그램 실행은 Windows 앱에서 쓸 수 있습니다.') : null), grid].filter(Boolean));
+      : (viewMode === 'list' && !inWidget ? h('p', { class: 'hint', style: { marginBottom: '10px' } }, '이름을 누르면 버튼이 나옵니다. 끌어서 순서를 바꿀 수 있습니다' + (native.available ? '.' : '. 프로그램 실행은 Windows 앱에서 쓸 수 있습니다.'))
+        : (!native.available && !inWidget ? h('p', { class: 'hint', style: { marginBottom: '14px' } }, '프로그램 실행은 Windows 앱에서 쓸 수 있습니다.') : null)), grid].filter(Boolean));
     render();
   }
 
@@ -124,16 +127,85 @@ export async function mount(root) {
     b.innerHTML = `<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SVG[k]}</svg>`;
     return b;
   };
-  const row = a => h('div', { class: 'acc-row' },
-    h('span', { class: 'fav' }, (a.name || '?').slice(0, 1).toUpperCase()),
-    h('div', { class: 'acc-txt', title: [a.name, a.user, a.memo].filter(Boolean).join('\n') }, h('b', null, a.name || '이름 없음'), a.user ? h('span', null, a.user) : null),
-    h('div', { class: 'acc-acts' }, ...[
-      a.url ? ib('site', '사이트 열기', () => window.open(a.url, '_blank', 'noopener')) : null,
-      a.program && native.available ? ib('run', '프로그램 실행', () => runProgram(a)) : null,
-      a.user ? ib('user', '아이디 복사', () => copyText(a.user, '아이디를 복사했습니다')) : null,
-      a.password ? ib('key', '비밀번호 복사', () => copyPw(a)) : null,
-      ib('edit', '편집', () => edit(a), 'quiet'),
-      ib('del', '삭제', () => del(a), 'quiet danger')].filter(Boolean)));
+  // 간단히 보기: 순번 + 이름 한 줄. 누르면 아이디와 버튼이 펼쳐짐. 끌어서 순서 바꾸기.
+  let openId = null;
+  const row = (a, i, canDrag) => {
+    const open = openId === a.id;
+    const el = h('div', { class: 'acc-row' + (open ? ' open' : ''), 'data-id': a.id },
+      h('div', { class: 'acc-line', role: 'button', tabindex: 0, 'aria-expanded': String(open), title: canDrag ? '누르면 열림 · 끌어서 순서 바꾸기' : '',
+        onclick: () => { if (el.dataset.dragged) { delete el.dataset.dragged; return; } openId = open ? null : a.id; refreshRows(); },
+        onkeydown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openId = open ? null : a.id; refreshRows(); } } },
+        h('span', { class: 'acc-no' }, String(i + 1)),
+        h('b', { class: 'acc-name' }, a.name || '이름 없음'),
+        h('span', { class: 'acc-chev', 'aria-hidden': 'true' }, open ? '▴' : '▾')),
+      open ? h('div', { class: 'acc-more' },
+        a.user ? h('div', { class: 'acc-user' }, a.user) : null,
+        a.memo ? h('div', { class: 'acc-memo' }, a.memo) : null,
+        h('div', { class: 'acc-btns' }, ...[
+          a.url ? h('button', { class: 'btn small', onclick: () => window.open(a.url, '_blank', 'noopener') }, '사이트 열기') : null,
+          a.program && native.available ? h('button', { class: 'btn small', onclick: () => runProgram(a) }, '프로그램 실행') : null,
+          a.user ? h('button', { class: 'btn small', onclick: () => copyText(a.user, '아이디를 복사했습니다') }, '아이디 복사') : null,
+          a.password ? h('button', { class: 'btn small', onclick: () => copyPw(a) }, '비밀번호 복사') : null,
+          h('button', { class: 'btn small ghost', onclick: () => edit(a) }, '편집'),
+          h('button', { class: 'btn small ghost danger', onclick: () => del(a) }, '삭제')].filter(Boolean))) : null);
+    if (canDrag) dragify(el, el.firstChild);
+    return el;
+  };
+  let refreshRows = () => drawTiles();
+
+  // 끌어서 순서 바꾸기. 마우스는 6px 이상 움직이면, 터치는 0.35초 누르고 있으면 시작.
+  function dragify(el, handle) {
+    let st = null;
+    const rowsNow = () => [...el.parentElement.querySelectorAll('.acc-row')];
+    const begin = y => {
+      st.on = true; el.classList.add('dragging');
+      st.rows = rowsNow(); st.from = st.rows.indexOf(el); st.mids = st.rows.map(r => { const b = r.getBoundingClientRect(); return b.top + b.height / 2; });
+      st.startY = y; st.h = el.getBoundingClientRect().height + 4;
+    };
+    const moveTo = y => {
+      const dy = y - st.startY;
+      el.style.transform = `translateY(${dy}px)`;
+      const mid = st.mids[st.from] + dy;
+      let to = st.from;
+      while (to < st.mids.length - 1 && mid > st.mids[to + 1]) to++;
+      while (to > 0 && mid < st.mids[to - 1]) to--;
+      st.to = to;
+      st.rows.forEach((r, k) => { if (r === el) return; let off = 0; if (st.from < to && k > st.from && k <= to) off = -st.h; if (st.from > to && k < st.from && k >= to) off = st.h; r.style.transform = off ? `translateY(${off}px)` : ''; });
+    };
+    const finish = async () => {
+      const s0 = st; st = null;
+      window.removeEventListener('touchmove', block, { passive: false });
+      clearTimeout(s0 && s0.timer);
+      if (!s0 || !s0.on) return;
+      el.dataset.dragged = '1'; setTimeout(() => delete el.dataset.dragged, 50);
+      el.classList.remove('dragging');
+      s0.rows.forEach(r => r.style.transform = '');
+      if (s0.to == null || s0.to === s0.from) return;
+      const [m] = items.splice(s0.from, 1); items.splice(s0.to, 0, m);
+      await saveOrder();
+      drawTiles();
+    };
+    const block = e => { if (st && st.on) e.preventDefault(); };
+    handle.addEventListener('pointerdown', e => {
+      if (e.button > 0) return;
+      st = { y0: e.clientY, on: false, touch: e.pointerType !== 'mouse' };
+      if (st.touch) {
+        window.addEventListener('touchmove', block, { passive: false });
+        st.timer = setTimeout(() => { if (st) { begin(st.y0); navigator.vibrate?.(15); } }, 350);
+      }
+    });
+    handle.addEventListener('pointermove', e => {
+      if (!st) return;
+      if (!st.on) {
+        if (st.touch) { if (Math.abs(e.clientY - st.y0) > 8) { clearTimeout(st.timer); window.removeEventListener('touchmove', block, { passive: false }); st = null; } return; }
+        if (Math.abs(e.clientY - st.y0) < 6) return;
+        begin(st.y0); handle.setPointerCapture(e.pointerId);
+      }
+      moveTo(e.clientY);
+    });
+    handle.addEventListener('pointerup', finish);
+    handle.addEventListener('pointercancel', finish);
+  }
 
   const tile = a => h('div', { class: 'tile' },
     h('div', { class: 'name' }, h('span', { class: 'fav' }, (a.name || '?').slice(0, 1).toUpperCase()), a.name || '이름 없음'),

@@ -1,5 +1,5 @@
 // Offline app shell: the app opens without a connection; data lives in IndexedDB, not here.
-const VERSION = 'myaide-v3.7.1';
+const VERSION = 'myaide-v3.7.2';
 const MODELS = 'myaide-ocr-models-1';   // 영수증 인식 모델(약 21MB): 버전이 바뀌어도 다시 받지 않음
 const SHELL = [
   './', 'index.html', 'app.css', 'config.js', 'manifest.webmanifest', 'manual.md',
