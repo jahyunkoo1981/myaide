@@ -68,6 +68,12 @@ html[data-look=pop] .cal .cell.today .num > span:first-child { color: #1F1F24; f
 /* 제목 */
 html[data-look=pop] h1, html[data-look=pop] h2, html[data-look=pop] h3 { color: var(--ink); font-weight: 700; }
 
+/* 살짝 힙한 포인트: 위쪽 얇은 색 띠, 바탕의 희미한 점 격자 */
+html[data-look=pop] body::before { content: ""; position: fixed; left: 0; right: 0; top: 0; height: 4px; z-index: 9999; pointer-events: none;
+  background: linear-gradient(90deg, #3B55C4 0 33.3%, #D9A21B 33.3% 66.6%, #B9533A 66.6% 100%); }
+html[data-look=pop] body { background-image: radial-gradient(rgba(31,31,36,.07) 1px, transparent 1px); background-size: 18px 18px; background-color: var(--fog); }
+html[data-look=pop] .nav button[aria-current=page], html[data-look=pop] .nav button[aria-selected=true], html[data-look=pop] .nav button.on { box-shadow: inset 4px 0 0 #B9533A; }
+
 /* 화면 테마 카드 미리보기 (설정 화면) */
 html[data-look=pop] .theme-card.t-pop .theme-prev i:nth-child(1) { background: #E9E5DC; }
 html[data-look=pop] .theme-card.t-pop .theme-prev i:nth-child(2) { background: #3B55C4; }
