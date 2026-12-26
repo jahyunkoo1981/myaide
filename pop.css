@@ -1,15 +1,16 @@
-/* 비비드(팝) 화면 — 길거리 농구장 아스팔트, 스프레이 낙서 색(주황·노랑·핫핑크·연두), 굵은 제목, 테이프·스티커 장식, 해커 느낌의 모노 라벨.
-   글자는 항상 밝은 색(어두운 바탕) 또는 검정(밝은 색 블록)으로 대비를 확보합니다. html[data-look=pop] 일 때만 적용됩니다. */
+/* 비비드(팝) 화면 — 아스팔트 바탕, 고급스러운 로즈 핑크 포인트, 손글씨풍 제목, 또렷한 3D 입체 제목, 낙서 밑줄.
+   본문 글자는 읽기 쉬운 기본 글꼴 그대로 두고, 손글씨와 입체 효과는 제목·라벨에만 씁니다. html[data-look=pop] 일 때만 적용됩니다. */
 html[data-look=pop] {
+  --hand: "Nanum Pen Script", "Gaegu", "Segoe Print", var(--font);
   --fog: #141414;                          /* 아스팔트 */
   --fog-2: #1E1E1E;
-  --paper: #1C1C1C;                        /* 패널 */
-  --ink: #F5F5F0; --ink-2: #F5F5F0; --ink-3: #D0D0CA;
+  --paper: #1C1C1C;
+  --ink: #F7F2EA; --ink-2: #F7F2EA; --ink-3: #D9D2C8;   /* 크림색 글자 */
   --rule: #3A3A3A;
-  --pen: #FF5E1A; --pen-soft: #3A1A0E;     /* 농구공 주황 */
-  --marker: #FFE14D; --marker-soft: #3A3410;   /* 테이프 노랑 */
-  --red: #FF2E88; --green: #B6FF3B;        /* 스프레이 핫핑크 / 연두 */
-  --work: #35E0FF; --work-soft: #0F2F36;   /* 시안 */
+  --pen: #E36FA6; --pen-soft: #3A1B2A;     /* 로즈 핑크 (고급스럽게) */
+  --marker: #FFE14D; --marker-soft: #3A3410;
+  --red: #E36FA6; --green: #B6FF3B;
+  --work: #F2A7C6; --work-soft: #3A1B2A;
   --personal: #B6FF3B; --personal-soft: #223014;
   --system: #B18CFF; --system-soft: #2A2140;
   --shadow-1: 3px 3px 0 #000; --shadow-2: 6px 6px 0 #000;
@@ -23,40 +24,40 @@ html[data-look=pop] body {
   background-size: 14px 14px;
   color: var(--ink); font-weight: 500;
 }
-html[data-look=pop] ::selection { background: #FFE14D; color: #141414; }
-html[data-look=pop] a { color: #35E0FF; text-decoration: underline; text-underline-offset: 3px; }
-html[data-look=pop] :focus-visible { outline: 2px solid #FFE14D; outline-offset: 2px; }
+html[data-look=pop] ::selection { background: #E36FA6; color: #141414; }
+html[data-look=pop] a { color: #F2A7C6; text-decoration: underline; text-underline-offset: 3px; }
+html[data-look=pop] :focus-visible { outline: 2px solid #E36FA6; outline-offset: 2px; }
 
 /* 흐린 글자 방지 */
 html[data-look=pop] .hint, html[data-look=pop] small, html[data-look=pop] .muted, html[data-look=pop] .sub,
-html[data-look=pop] [style*="opacity"] { color: #D0D0CA !important; opacity: 1 !important; font-weight: 500; }
+html[data-look=pop] [style*="opacity"] { color: #D9D2C8 !important; opacity: 1 !important; font-weight: 500; }
 
-/* 패널: 두꺼운 검은 테두리 + 오프셋 그림자 (스티커 느낌) */
-html[data-look=pop] .main { background: var(--paper); border: 2px solid #000; border-radius: 4px; box-shadow: 5px 5px 0 #FF2E88; }
+/* 패널 */
+html[data-look=pop] .main { background: var(--paper); border: 2px solid #000; border-radius: 4px; box-shadow: 5px 5px 0 #E36FA6; }
 html[data-look=pop] .list-pane { background: #181818; border-right: 2px solid #000; }
 html[data-look=pop] .list-item { border-bottom: 1px dashed #4A4A4A; color: var(--ink); background: transparent; font-weight: 700; }
 html[data-look=pop] .list-item:hover { background: #262626; }
-html[data-look=pop] .list-pane .list-item[aria-selected=true] { background: #FF5E1A; box-shadow: none; }
+html[data-look=pop] .list-pane .list-item[aria-selected=true] { background: #E36FA6; box-shadow: none; }
 html[data-look=pop] .list-pane .list-item[aria-selected=true], html[data-look=pop] .list-pane .list-item[aria-selected=true] * { color: #141414 !important; }
 
-/* 메뉴: 스티커처럼 살짝 기울임, 선택하면 주황 + 핫핑크 그림자 */
+/* 메뉴: 살짝 기운 스티커 */
 html[data-look=pop] .nav button { border: 2px solid #000; border-radius: 4px; background: #222; color: var(--ink); font-weight: 800; margin-bottom: 7px; box-shadow: 3px 3px 0 #000; }
 html[data-look=pop] .nav button:nth-of-type(3n) { transform: rotate(-0.8deg); }
 html[data-look=pop] .nav button:nth-of-type(3n+1) { transform: rotate(0.5deg); }
-html[data-look=pop] .nav button:hover { border-color: #FFE14D; transform: translate(-2px, -2px) rotate(0deg); box-shadow: 5px 5px 0 #FF2E88; }
+html[data-look=pop] .nav button:hover { border-color: #FFE14D; transform: translate(-2px, -2px) rotate(0deg); box-shadow: 5px 5px 0 #E36FA6; }
 html[data-look=pop] .nav button[aria-current=page], html[data-look=pop] .nav button[aria-selected=true], html[data-look=pop] .nav button.on {
-  background: #FF5E1A; color: #141414; border-color: #000; transform: rotate(-1deg); box-shadow: 5px 5px 0 #FF2E88; }
+  background: #E36FA6; color: #141414; border-color: #000; transform: rotate(-1deg); box-shadow: 5px 5px 0 #FFE14D; }
 html[data-look=pop] .nav button[aria-current=page] *, html[data-look=pop] .nav button[aria-selected=true] *, html[data-look=pop] .nav button.on * { color: inherit !important; }
 
-/* 그룹 이름: 노란 테이프 조각 */
-html[data-look=pop] .nav-label { font-family: Impact, "Arial Black", var(--font); text-transform: uppercase; letter-spacing: .04em; color: #141414; background: #FFE14D; font-size: 12px; padding: 1px 8px; margin: 6px 0 6px 2px; display: inline-flex; transform: rotate(-1.5deg); }
+/* 그룹 이름: 노란 테이프 조각 + 손글씨 */
+html[data-look=pop] .nav-label { font-family: var(--hand); font-weight: 700; color: #141414; background: #FFE14D; font-size: 16px; padding: 0 10px 2px; margin: 6px 0 6px 2px; display: inline-flex; transform: rotate(-2deg); box-shadow: 2px 2px 0 #000; }
 html[data-look=pop] .nav-label::before { background: #141414 !important; }
 
 /* 버튼 */
 html[data-look=pop] .btn { background: #222; color: var(--ink); border: 2px solid #000; border-radius: 4px; font-weight: 800; box-shadow: 3px 3px 0 #000; }
-html[data-look=pop] .btn:hover { background: #FFE14D; color: #141414; transform: translate(-2px, -2px); box-shadow: 5px 5px 0 #FF2E88; }
+html[data-look=pop] .btn:hover { background: #FFE14D; color: #141414; transform: translate(-2px, -2px); box-shadow: 5px 5px 0 #E36FA6; }
 html[data-look=pop] .btn:active { transform: translate(1px, 1px); box-shadow: 0 0 0 #000; }
-html[data-look=pop] .btn.primary { background: #FF5E1A; color: #141414; border-color: #000; }
+html[data-look=pop] .btn.primary { background: #E36FA6; color: #141414; border-color: #000; }
 html[data-look=pop] .btn.primary:hover { background: #FFE14D; color: #141414; }
 
 /* 입력칸 */
@@ -65,34 +66,43 @@ html[data-look=pop] input[type=date], html[data-look=pop] input[type=time], html
 html[data-look=pop] input[type=url], html[data-look=pop] input[type=email], html[data-look=pop] select, html[data-look=pop] textarea {
   background: #0B0B0B; color: var(--ink); border: 2px solid #3A3A3A; border-radius: 4px; font-weight: 600; }
 html[data-look=pop] input::placeholder, html[data-look=pop] textarea::placeholder { color: #9A9A94; opacity: 1; }
-html[data-look=pop] input:focus, html[data-look=pop] select:focus, html[data-look=pop] textarea:focus { border-color: #FFE14D; box-shadow: 0 0 0 3px rgba(255,225,77,.25); }
+html[data-look=pop] input:focus, html[data-look=pop] select:focus, html[data-look=pop] textarea:focus { border-color: #E36FA6; box-shadow: 0 0 0 3px rgba(227,111,166,.3); }
 
 /* 대화상자·알림 */
-html[data-look=pop] dialog { background: var(--paper); border: 2px solid #FF5E1A; border-radius: 4px; box-shadow: 6px 6px 0 #FF2E88; color: var(--ink); }
+html[data-look=pop] dialog { background: var(--paper); border: 2px solid #E36FA6; border-radius: 4px; box-shadow: 6px 6px 0 #000; color: var(--ink); }
 html[data-look=pop] dialog::backdrop { background: rgba(0,0,0,.7); }
-html[data-look=pop] .toast { background: #FFE14D; color: #141414; border: 2px solid #000; font-weight: 800; }
+html[data-look=pop] .toast { background: #E36FA6; color: #141414; border: 2px solid #000; font-weight: 800; }
 
 /* 날짜 */
-html[data-look=pop] .cal .cell.sat .num > span:first-child { color: #35E0FF; }
-html[data-look=pop] .cal .cell.today { background: #FFE14D; }
+html[data-look=pop] .cal .cell.sat .num > span:first-child { color: #F2A7C6; }
+html[data-look=pop] .cal .cell.today { background: #E36FA6; }
 html[data-look=pop] .cal .cell.today .num > span:first-child { color: #141414; font-weight: 900; }
 
-/* 제목: 굵고 좁은 대문자, 핫핑크 그림자 (스프레이 느낌) */
-html[data-look=pop] h1, html[data-look=pop] h2, html[data-look=pop] h3 { color: var(--ink); font-family: Impact, "Arial Black", var(--font); font-weight: 400; letter-spacing: .02em; text-shadow: 2px 2px 0 #FF2E88; }
-html[data-look=pop] h2::before { content: "\25B2  "; color: #FF5E1A; text-shadow: none; font-size: .8em; }
+/* 제목: 손글씨 + 입체. 크림색 면에 로즈 핑크 두께감을 주고, 아래로 밀린 검은 그림자로 또렷하게 띄움 */
+html[data-look=pop] h1, html[data-look=pop] h2, html[data-look=pop] h3 {
+  color: #FFF8EE; font-family: var(--hand); font-weight: 700; letter-spacing: .01em;
+  text-shadow:
+    1px 1px 0 #E36FA6, 2px 2px 0 #E36FA6, 3px 3px 0 #E36FA6, 4px 4px 0 #C14A84,
+    5px 5px 0 #8E2C60, 6px 6px 0 #000, 7px 7px 0 #000;
+}
+html[data-look=pop] h1 { font-size: 1.9em; }
+html[data-look=pop] h2 { transform: rotate(-1deg); display: inline-block; }
+/* 낙서 밑줄: 손으로 그은 듯한 주황 선 */
+html[data-look=pop] h2::after { content: ""; display: block; height: 10px; margin-top: 2px; width: 100%;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 10' preserveAspectRatio='none'><path d='M2 6 Q 50 1 100 5 T 198 4' stroke='%23FF6B2C' stroke-width='4' fill='none' stroke-linecap='round'/></svg>") no-repeat left / 100% 100%; }
 
 /* 설정 화면의 테마 카드 미리보기 */
 html[data-look=pop] .theme-card.t-pop .theme-prev i:nth-child(1) { background: #141414; }
-html[data-look=pop] .theme-card.t-pop .theme-prev i:nth-child(2) { background: #FF5E1A; }
+html[data-look=pop] .theme-card.t-pop .theme-prev i:nth-child(2) { background: #E36FA6; }
 html[data-look=pop] .theme-card.t-pop .theme-prev i:nth-child(3) { background: #FFE14D; }
 .theme-card.t-pop b, .theme-card.t-pop span { color: var(--ink); }
-.theme-card.t-pop[aria-pressed=true] { border: 2px solid #000; box-shadow: 4px 4px 0 #FF2E88; }
+.theme-card.t-pop[aria-pressed=true] { border: 2px solid #000; box-shadow: 4px 4px 0 #E36FA6; }
 
 /* 폰 아래 메뉴 막대 */
 html[data-look=pop] .mobile-bar { background: rgba(14,14,14,.97); border-top: 2px solid #000; }
-html[data-look=pop] .mobile-bar button { color: #D0D0CA; }
-html[data-look=pop] .mobile-bar button[aria-current=page] { color: #FF5E1A; }
+html[data-look=pop] .mobile-bar button { color: #D9D2C8; }
+html[data-look=pop] .mobile-bar button[aria-current=page] { color: #E36FA6; }
 
-/* 위쪽 띠: 스프레이 낙서 느낌의 주황·핫핑크·연두 */
+/* 위쪽 띠: 로즈 핑크·주황·노랑 */
 html[data-look=pop] body::before { content: ""; position: fixed; left: 0; right: 0; top: 0; height: 4px; z-index: 9999; pointer-events: none;
-  background: linear-gradient(90deg, #FF5E1A 0 33.3%, #FF2E88 33.3% 66.6%, #B6FF3B 66.6% 100%); }
+  background: linear-gradient(90deg, #E36FA6 0 33.3%, #FF6B2C 33.3% 66.6%, #FFE14D 66.6% 100%); }
