@@ -1,96 +1,91 @@
-/* 비비드(팝) 화면 — 차분한 따뜻한 회색 바탕, 얇은 선, 부드러운 그림자. 포인트 색은 선택한 곳에만 살짝(코발트·테라코타·머스터드).
-   글자는 진한 색으로 또렷하게. html[data-look=pop] 일 때만 적용됩니다. */
+/* 비비드(팝) 화면 — 해커 사이트 같은 어두운 바탕, 형광 연두·핫핑크 포인트, 모노스페이스 라벨. 글자는 밝은 색으로 또렷하게.
+   html[data-look=pop] 일 때만 적용됩니다. */
 html[data-look=pop] {
-  --fog: #E9E5DC;                          /* 따뜻한 회색 바탕 */
-  --fog-2: #DFDACE;
-  --paper: #FAF8F4;                        /* 종이 느낌의 밝은 베이지 */
-  --ink: #1F1F24; --ink-2: #1F1F24; --ink-3: #33333A;
-  --rule: #CFC9BC;                         /* 얇은 구분선 */
-  --pen: #3B55C4; --pen-soft: #E3E8F7;     /* 코발트 (부드럽게) */
-  --marker: #D9A21B; --marker-soft: #F7EDCF;   /* 머스터드 */
-  --red: #B9533A; --green: #3F7456;        /* 테라코타 / 세이지 */
-  --work: #3B55C4; --work-soft: #E3E8F7;
-  --personal: #3F7456; --personal-soft: #DFEBE2;
-  --system: #7A5BAA; --system-soft: #E9E2F3;
-  --shadow-1: 0 1px 2px rgba(31,31,36,.06), 0 2px 8px rgba(31,31,36,.05);
-  --shadow-2: 0 2px 6px rgba(31,31,36,.07), 0 12px 32px rgba(31,31,36,.09);
-  --r-s: 8px; --r-m: 10px; --r-l: 14px;
-  color-scheme: light;
+  --fog: #0E1116;                           /* 거의 검정 바탕 */
+  --fog-2: #161B22;
+  --paper: #161B22;                         /* 패널 */
+  --ink: #E6EDF3; --ink-2: #E6EDF3; --ink-3: #B8C2CC;   /* 밝은 글자 */
+  --rule: #2D3640;
+  --pen: #B6FF3B; --pen-soft: #23301A;     /* 형광 연두 (포인트) */
+  --marker: #FF3E8A; --marker-soft: #3A1A28;   /* 핫핑크 */
+  --red: #FF5C5C; --green: #B6FF3B;
+  --work: #35E0FF; --work-soft: #15303A;   /* 시안 */
+  --personal: #B6FF3B; --personal-soft: #23301A;
+  --system: #B18CFF; --system-soft: #2A2140; /* 보라 */
+  --shadow-1: 0 0 0 1px rgba(182,255,59,.12), 0 6px 18px rgba(0,0,0,.45);
+  --shadow-2: 0 0 0 1px rgba(255,62,138,.25), 0 14px 40px rgba(0,0,0,.6);
+  --r-s: 4px; --r-m: 6px; --r-l: 8px;
+  color-scheme: dark;
 }
-html[data-look=pop] body { background: var(--fog); color: var(--ink); font-weight: 500; }
-html[data-look=pop] ::selection { background: #F7EDCF; color: #1F1F24; }
-html[data-look=pop] a { color: #3B55C4; text-decoration: underline; text-underline-offset: 3px; }
-html[data-look=pop] :focus-visible { outline: 2px solid #3B55C4; outline-offset: 2px; }
+html[data-look=pop] body {
+  background-color: var(--fog);
+  background-image: repeating-linear-gradient(0deg, rgba(255,255,255,.025) 0 1px, transparent 1px 3px);
+  color: var(--ink); font-weight: 500;
+}
+html[data-look=pop] ::selection { background: #FF3E8A; color: #0E1116; }
+html[data-look=pop] a { color: #35E0FF; text-decoration: underline; text-underline-offset: 3px; }
+html[data-look=pop] :focus-visible { outline: 2px solid #B6FF3B; outline-offset: 2px; }
 
 /* 흐린 글자 방지 */
 html[data-look=pop] .hint, html[data-look=pop] small, html[data-look=pop] .muted, html[data-look=pop] .sub,
-html[data-look=pop] [style*="opacity"] { color: #1F1F24 !important; opacity: 1 !important; font-weight: 500; }
+html[data-look=pop] [style*="opacity"] { color: #B8C2CC !important; opacity: 1 !important; font-weight: 500; }
 
-/* 큰 틀: 바탕 위의 부드러운 카드 */
-html[data-look=pop] .main { background: var(--paper); border: 1px solid var(--rule); border-radius: 14px; box-shadow: var(--shadow-1); }
-html[data-look=pop] .list-pane { background: var(--paper); border-right: 1px solid var(--rule); }
-html[data-look=pop] .list-item { border-bottom: 1px solid #E6E1D6; color: var(--ink); background: transparent; font-weight: 600; }
-html[data-look=pop] .list-item:hover { background: #F1EEE6; }
-html[data-look=pop] .list-pane .list-item[aria-selected=true] { background: #E3E8F7; box-shadow: inset 3px 0 0 #3B55C4; }
-html[data-look=pop] .list-pane .list-item[aria-selected=true], html[data-look=pop] .list-pane .list-item[aria-selected=true] * { color: #1F1F24 !important; }
+/* 패널 */
+html[data-look=pop] .main { background: var(--paper); border: 1px solid #2D3640; border-radius: 6px; box-shadow: var(--shadow-1); }
+html[data-look=pop] .list-pane { background: #11151B; border-right: 1px solid #2D3640; }
+html[data-look=pop] .list-item { border-bottom: 1px solid #222A33; color: var(--ink); background: transparent; font-weight: 600; }
+html[data-look=pop] .list-item:hover { background: #1C242D; }
+html[data-look=pop] .list-pane .list-item[aria-selected=true] { background: #B6FF3B; box-shadow: none; }
+html[data-look=pop] .list-pane .list-item[aria-selected=true], html[data-look=pop] .list-pane .list-item[aria-selected=true] * { color: #0E1116 !important; }
 
-/* 메뉴: 같은 틀, 선택한 메뉴만 연한 포인트 색 */
-html[data-look=pop] .nav button { border: 1px solid var(--rule); border-radius: 10px; background: var(--paper); color: var(--ink); box-shadow: var(--shadow-1); font-weight: 600; margin-bottom: 6px; }
-html[data-look=pop] .nav button:hover { background: #F1EEE6; }
+/* 메뉴: 얇은 테두리, 선택한 메뉴는 형광 연두 */
+html[data-look=pop] .nav button { border: 1px solid #2D3640; border-radius: 6px; background: #161B22; color: var(--ink); font-weight: 700; margin-bottom: 6px; }
+html[data-look=pop] .nav button:hover { border-color: #B6FF3B; box-shadow: 0 0 0 1px #B6FF3B; }
+html[data-look=pop] .nav button:nth-of-type(3n) { transform: rotate(-0.4deg); }
+html[data-look=pop] .nav button:nth-of-type(3n+1) { transform: rotate(0.3deg); }
 html[data-look=pop] .nav button[aria-current=page], html[data-look=pop] .nav button[aria-selected=true], html[data-look=pop] .nav button.on {
-  background: #E3E8F7; color: #1F1F24; border-color: #3B55C4; }
-html[data-look=pop] .nav button * { color: inherit !important; }
+  background: #B6FF3B; color: #0E1116; border-color: #B6FF3B; transform: none; box-shadow: 4px 4px 0 #FF3E8A; }
+html[data-look=pop] .nav button[aria-current=page] *, html[data-look=pop] .nav button[aria-selected=true] *, html[data-look=pop] .nav button.on * { color: inherit !important; }
+/* 그룹 이름: 모노스페이스 라벨 */
+html[data-look=pop] .nav-label { font-family: Consolas, "Cascadia Mono", "D2Coding", monospace; text-transform: uppercase; letter-spacing: .08em; color: #B6FF3B; font-size: 11px; }
+html[data-look=pop] .nav-label::before { background: #B6FF3B !important; }
 
-/* 버튼: 기본은 베이지, 주요 버튼만 차분한 코발트 */
-html[data-look=pop] .btn { background: var(--paper); color: var(--ink); border: 1px solid var(--rule); border-radius: 8px; font-weight: 600; box-shadow: var(--shadow-1); }
-html[data-look=pop] .btn:hover { border-color: #3B55C4; background: #F1EEE6; }
+/* 버튼 */
+html[data-look=pop] .btn { background: #1C242D; color: var(--ink); border: 1px solid #3A4550; border-radius: 4px; font-weight: 700; }
+html[data-look=pop] .btn:hover { border-color: #B6FF3B; color: #B6FF3B; }
 html[data-look=pop] .btn:active { transform: translateY(1px); }
-html[data-look=pop] .btn.primary { background: #3B55C4; color: #FFFFFF; border-color: #3B55C4; }
-html[data-look=pop] .btn.primary:hover { background: #2F4BB0; color: #FFFFFF; }
+html[data-look=pop] .btn.primary { background: #B6FF3B; color: #0E1116; border-color: #B6FF3B; }
+html[data-look=pop] .btn.primary:hover { background: #C9FF6B; color: #0E1116; }
 
 /* 입력칸 */
 html[data-look=pop] input[type=text], html[data-look=pop] input[type=password], html[data-look=pop] input[type=search],
 html[data-look=pop] input[type=date], html[data-look=pop] input[type=time], html[data-look=pop] input[type=number],
 html[data-look=pop] input[type=url], html[data-look=pop] input[type=email], html[data-look=pop] select, html[data-look=pop] textarea {
-  background: #FFFFFF; color: var(--ink); border: 1px solid #CFC9BC; border-radius: 8px; font-weight: 500; }
-html[data-look=pop] input:focus, html[data-look=pop] select:focus, html[data-look=pop] textarea:focus { border-color: #3B55C4; box-shadow: 0 0 0 3px #E3E8F7; }
+  background: #0E1116; color: var(--ink); border: 1px solid #3A4550; border-radius: 4px; font-weight: 500; }
+html[data-look=pop] input::placeholder, html[data-look=pop] textarea::placeholder { color: #8B96A1; opacity: 1; }
+html[data-look=pop] input:focus, html[data-look=pop] select:focus, html[data-look=pop] textarea:focus { border-color: #B6FF3B; box-shadow: 0 0 0 3px rgba(182,255,59,.18); }
 
 /* 대화상자·알림 */
-html[data-look=pop] dialog { background: var(--paper); border: 1px solid var(--rule); border-radius: 14px; box-shadow: var(--shadow-2); color: var(--ink); }
-html[data-look=pop] dialog::backdrop { background: rgba(31,31,36,.35); }
-html[data-look=pop] .toast { background: #1F1F24; color: #FFFFFF; border: 0; }
+html[data-look=pop] dialog { background: var(--paper); border: 1px solid #3A4550; border-radius: 8px; box-shadow: var(--shadow-2); color: var(--ink); }
+html[data-look=pop] dialog::backdrop { background: rgba(0,0,0,.6); }
+html[data-look=pop] .toast { background: #B6FF3B; color: #0E1116; border: 0; font-weight: 700; }
 
-/* 날짜·요일 */
-html[data-look=pop] .cal .cell.sat .num > span:first-child { color: #3B55C4; }
-html[data-look=pop] .cal .cell.today { background: #F7EDCF; }
-html[data-look=pop] .cal .cell.today .num > span:first-child { color: #1F1F24; font-weight: 700; }
+/* 날짜 */
+html[data-look=pop] .cal .cell.sat .num > span:first-child { color: #35E0FF; }
+html[data-look=pop] .cal .cell.today { background: #3A1A28; }
+html[data-look=pop] .cal .cell.today .num > span:first-child { color: #FF3E8A; font-weight: 800; }
 
-/* 제목 */
-html[data-look=pop] h1, html[data-look=pop] h2, html[data-look=pop] h3 { color: var(--ink); font-weight: 700; }
-
-/* 입력칸 포커스: 파란 테두리 대신 따뜻한 머스터드 톤으로 옅게 */
-html[data-look=pop] input:focus, html[data-look=pop] select:focus, html[data-look=pop] textarea:focus { border-color: #1F1F24; box-shadow: 0 0 0 3px #F7EDCF; }
-html[data-look=pop] :focus-visible { outline: 2px solid #D9A21B; outline-offset: 2px; }
-
-/* 색 변화: 목록은 옅은 머스터드 톤, 그룹 이름 앞 점은 각기 다른 색 */
-html[data-look=pop] .list-pane { background: #F4EEDC; }
-html[data-look=pop] .list-pane .list-item:hover { background: #EDE4CB; }
-html[data-look=pop] .nav-label::before { background: #3B55C4 !important; }
-html[data-look=pop] .nav-label:nth-of-type(2n)::before { background: #B9533A !important; }
-html[data-look=pop] .nav button:nth-of-type(4n+2) { box-shadow: inset 3px 0 0 #3B55C4, var(--shadow-1); }
-html[data-look=pop] .nav button:nth-of-type(4n+4) { box-shadow: inset 3px 0 0 #D9A21B, var(--shadow-1); }
-html[data-look=pop] .btn.primary { background: #B9533A; border-color: #B9533A; }
-html[data-look=pop] .btn.primary:hover { background: #9E4530; }
-
-/* 살짝 힙한 포인트: 위쪽 얇은 색 띠, 바탕의 희미한 점 격자 */
-html[data-look=pop] body::before { content: ""; position: fixed; left: 0; right: 0; top: 0; height: 4px; z-index: 9999; pointer-events: none;
-  background: linear-gradient(90deg, #3B55C4 0 33.3%, #D9A21B 33.3% 66.6%, #B9533A 66.6% 100%); }
-html[data-look=pop] body { background-image: radial-gradient(rgba(31,31,36,.07) 1px, transparent 1px); background-size: 18px 18px; background-color: var(--fog); }
-html[data-look=pop] .nav button[aria-current=page], html[data-look=pop] .nav button[aria-selected=true], html[data-look=pop] .nav button.on { box-shadow: inset 4px 0 0 #B9533A; }
+/* 제목: "// " 접두사로 해커 느낌 */
+html[data-look=pop] h1, html[data-look=pop] h2, html[data-look=pop] h3 { color: var(--ink); font-weight: 800; }
+html[data-look=pop] h2::before { content: "// "; color: #FF3E8A; }
 
 /* 화면 테마 카드 미리보기 (설정 화면) */
-html[data-look=pop] .theme-card.t-pop .theme-prev i:nth-child(1) { background: #E9E5DC; }
-html[data-look=pop] .theme-card.t-pop .theme-prev i:nth-child(2) { background: #3B55C4; }
-html[data-look=pop] .theme-card.t-pop .theme-prev i:nth-child(3) { background: #D9A21B; }
+html[data-look=pop] .theme-card.t-pop .theme-prev i:nth-child(1) { background: #0E1116; }
+html[data-look=pop] .theme-card.t-pop .theme-prev i:nth-child(2) { background: #B6FF3B; }
+html[data-look=pop] .theme-card.t-pop .theme-prev i:nth-child(3) { background: #FF3E8A; }
 .theme-card.t-pop b, .theme-card.t-pop span { color: var(--ink); }
-.theme-card.t-pop[aria-pressed=true] { border: 1px solid #3B55C4; box-shadow: var(--shadow-1); }
+.theme-card.t-pop[aria-pressed=true] { border: 1px solid #B6FF3B; box-shadow: 0 0 0 1px #B6FF3B; }
+
+/* 위쪽 띠: 형광 연두 · 핫핑크 · 시안 */
+html[data-look=pop] body::before { content: ""; position: fixed; left: 0; right: 0; top: 0; height: 3px; z-index: 9999; pointer-events: none;
+  background: linear-gradient(90deg, #B6FF3B 0 33.3%, #FF3E8A 33.3% 66.6%, #35E0FF 66.6% 100%); }
