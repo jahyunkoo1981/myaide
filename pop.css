@@ -148,12 +148,7 @@ html[data-look=pop] input:focus, html[data-look=pop] select:focus, html[data-loo
 html[data-look=pop] a { color: #F7F2EA; }
 
 /* ===== 거리 벽화 느낌: 노란 제목에 굵은 검은 외곽선, 나무 판자 바탕, 노란 테이프 라벨 ===== */
-html[data-look=pop] body {
-  background-color: #120D09;
-  background-image: repeating-linear-gradient(90deg, rgba(0,0,0,.35) 0 2px, transparent 2px 170px), linear-gradient(180deg, #1C140E, #0B0B0B 70%);
-  background-size: auto, 100% 100%;
-}
-html[data-look=pop] body { background-image: none; background-color: #0B0B0B; }
+html[data-look=pop] body { background-color: #0B0B0B; background-image: none; }
 html[data-look=pop] h1, html[data-look=pop] h2 {
   color: #FFE14D; -webkit-text-stroke: 3px #0B0B0B; paint-order: stroke fill; text-shadow: none; font-family: var(--hand); font-weight: 700;
 }
