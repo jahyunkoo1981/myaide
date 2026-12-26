@@ -106,5 +106,24 @@ html[data-look=pop] body::after { content: ""; position: fixed; right: -26px; bo
   background: radial-gradient(circle at 34% 30%, #FBC6DE 0%, #E36FA6 52%, #A8426F 100%); border: 3px solid #000; box-shadow: 4px 4px 0 #000; }
 @media (max-width: 860px) { html[data-look=pop] body::after { display: none; } }
 
+/* 프리하고 낙서 같은 느낌: 틀을 조금씩 비틀고, 테두리는 손으로 그린 듯 비대칭 모서리, 그림자는 스프레이처럼 흐리게.
+   글자와 조작 위치는 그대로 두고 장식만 더합니다. */
+html[data-look=pop] .main { border-radius: 26px 10px 30px 12px; border: 1.5px solid #3A3A3A; box-shadow: 6px 8px 0 -2px #0B0B0B, 10px 12px 18px rgba(227,111,166,.18); }
+html[data-look=pop] .list-pane { border-radius: 0 22px 14px 0; }
+html[data-look=pop] .btn { border-radius: 255px 18px 225px 16px / 18px 225px 16px 255px; }
+html[data-look=pop] .btn.primary { border-radius: 22px 255px 18px 225px / 255px 18px 225px 20px; }
+html[data-look=pop] .nav button { border-radius: 16px 999px 14px 999px; transform: rotate(-0.6deg); }
+html[data-look=pop] .nav button:nth-of-type(2n) { transform: rotate(0.7deg) translateX(4px); }
+html[data-look=pop] .nav button:nth-of-type(3n) { transform: rotate(-1.2deg) translateX(-3px); }
+html[data-look=pop] .nav button:hover { transform: rotate(0deg) translateX(0) scale(1.02); }
+html[data-look=pop] .nav-label { transform: rotate(-3deg); background: #E36FA6; color: #0B0B0B; }
+html[data-look=pop] .nav-label:nth-of-type(2n) { transform: rotate(2deg); background: #F7F2EA; }
+/* 스프레이 낙서 얼룩: 제목 옆에 핑크 흐린 얼룩 */
+html[data-look=pop] h1 { position: relative; display: inline-block; }
+html[data-look=pop] h1::before { content: ""; position: absolute; left: -14px; top: -6px; right: -18px; bottom: -4px; z-index: -1; border-radius: 40% 60% 55% 45% / 55% 40% 60% 45%;
+  background: radial-gradient(ellipse at 40% 50%, rgba(227,111,166,.35), rgba(227,111,166,.08) 70%, transparent 75%); filter: blur(1px); }
+/* 낙서 체크 표시 같은 선을 목록 선택에 */
+html[data-look=pop] .list-pane .list-item[aria-selected=true] { border-radius: 14px 6px 16px 8px; margin: 3px 6px; }
+
 /* 위쪽 얇은 띠: 핑크 한 가지 */
 html[data-look=pop] body::before { content: ""; position: fixed; left: 0; right: 0; top: 0; height: 3px; z-index: 9999; pointer-events: none; background: #E36FA6; }
