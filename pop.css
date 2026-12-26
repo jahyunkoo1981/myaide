@@ -81,7 +81,7 @@ html[data-look=pop] .cal .cell.today .num > span:first-child { color: #E36FA6; f
 /* 제목: 크림색 손글씨 + 검정 입체 (핑크 없이) */
 html[data-look=pop] h1, html[data-look=pop] h2, html[data-look=pop] h3 {
   color: #F7F2EA; font-family: var(--hand); font-weight: 700; letter-spacing: .01em;
-  text-shadow: 1px 1px 0 #3A3A3A, 2px 2px 0 #2A2A2A, 3px 3px 0 #1A1A1A, 4px 4px 0 #000;
+  text-shadow: none;
 }
 html[data-look=pop] h1 { font-size: 2.5em; line-height: 1.1; }
 html[data-look=pop] h2 { font-size: 1.6em; transform: rotate(-1deg); display: inline-block; }
