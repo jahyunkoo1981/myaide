@@ -86,6 +86,11 @@ html[data-look=pop] .theme-card.t-pop .theme-prev i:nth-child(3) { background: #
 .theme-card.t-pop b, .theme-card.t-pop span { color: var(--ink); }
 .theme-card.t-pop[aria-pressed=true] { border: 1px solid #B6FF3B; box-shadow: 0 0 0 1px #B6FF3B; }
 
+/* 폰 아래 메뉴 막대: 어두운 바탕에 밝은 글씨 */
+html[data-look=pop] .mobile-bar { background: rgba(14,17,22,.96); border-top: 1px solid #2D3640; }
+html[data-look=pop] .mobile-bar button { color: #B8C2CC; }
+html[data-look=pop] .mobile-bar button[aria-current=page] { color: #B6FF3B; }
+
 /* 위쪽 띠: 형광 연두 · 핫핑크 · 시안 */
 html[data-look=pop] body::before { content: ""; position: fixed; left: 0; right: 0; top: 0; height: 3px; z-index: 9999; pointer-events: none;
   background: linear-gradient(90deg, #B6FF3B 0 33.3%, #FF3E8A 33.3% 66.6%, #35E0FF 66.6% 100%); }
