@@ -106,6 +106,13 @@ html[data-look=pop] .mobile-bar { background: rgba(14,14,14,.97); border-top: 2p
 html[data-look=pop] .mobile-bar button { color: #D9D2C8; }
 html[data-look=pop] .mobile-bar button[aria-current=page] { color: #E36FA6; }
 
+/* Gumroad 느낌: 제목을 더 크고 굵게, 데스크톱에서는 핑크 동전 스티커가 화면 가장자리에서 살짝 보이게 */
+html[data-look=pop] h1 { font-size: 2.5em; line-height: 1.1; }
+html[data-look=pop] h2 { font-size: 1.6em; }
+html[data-look=pop] body::after { content: ""; position: fixed; right: -26px; bottom: 96px; width: 104px; height: 104px; border-radius: 50%; pointer-events: none; z-index: 1;
+  background: radial-gradient(circle at 34% 30%, #FBC6DE 0%, #E36FA6 52%, #A8426F 100%); border: 3px solid #000; box-shadow: 4px 4px 0 #000; }
+@media (max-width: 860px) { html[data-look=pop] body::after { display: none; } }
+
 /* 위쪽 띠: 로즈 핑크·주황·노랑 */
 html[data-look=pop] body::before { content: ""; position: fixed; left: 0; right: 0; top: 0; height: 4px; z-index: 9999; pointer-events: none;
   background: linear-gradient(90deg, #E36FA6 0 33.3%, #FF6B2C 33.3% 66.6%, #FFE14D 66.6% 100%); }
