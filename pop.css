@@ -163,5 +163,26 @@ html[data-look=pop] h2, html[data-look=pop] h3 { font-family: var(--font); font-
 html[data-look=pop] h2::before, html[data-look=pop] h2::after { content: none; display: none; }
 html[data-look=pop] h1 { font-family: var(--hand); font-size: 2.6em; font-weight: 700; }
 html[data-look=pop] h1::before { display: none; }
+
+/* ===== 스프레이 벽화 느낌: 거친 콘크리트 질감 위에 번진 스프레이 자국, 패널 둘레의 스프레이 번짐.
+   글자가 놓인 패널 안쪽은 진한 검정으로 두어 읽기에 방해되지 않게 했습니다. ===== */
+html[data-look=pop] body {
+  background-color: #0E0E0E;
+  background-image:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .09 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
+    radial-gradient(ellipse 22% 16% at 6% 14%, rgba(227,111,166,.42), transparent 70%),
+    radial-gradient(ellipse 18% 14% at 96% 76%, rgba(54,190,180,.30), transparent 70%),
+    radial-gradient(ellipse 14% 10% at 84% 6%, rgba(255,225,77,.26), transparent 70%),
+    radial-gradient(ellipse 16% 12% at 10% 92%, rgba(255,107,44,.22), transparent 70%),
+    linear-gradient(180deg, #1A1A1A 0%, #0B0B0B 100%);
+  background-attachment: fixed;
+}
+html[data-look=pop] .main {
+  box-shadow: 14px 10px 34px rgba(227,111,166,.28), -12px -8px 30px rgba(54,190,180,.18), 6px 8px 0 -2px #0B0B0B;
+}
+html[data-look=pop] h1::before {
+  display: block; content: ""; position: absolute; left: -18px; right: -22px; top: -10px; bottom: -8px; z-index: -1; border-radius: 50%;
+  background: radial-gradient(ellipse at 45% 50%, rgba(255,225,77,.22), transparent 70%); filter: blur(2px);
+}
 html[data-look=pop] .nav-label, html[data-look=pop] .nav-label:nth-of-type(2n) { background: #FFE14D; color: #0B0B0B; border: 2px solid #0B0B0B; }
 html[data-look=pop] .theme-card.t-pop[aria-pressed=true] { border-color: #F7F2EA; }
