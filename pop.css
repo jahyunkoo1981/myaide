@@ -1,188 +1,103 @@
-/* 비비드(팝) 화면 — 검정을 넓게 깔고, 로즈 핑크는 강조하는 곳에만 씁니다. 글자는 크림색(어두운 바탕) 또는 검정(핑크 바탕)으로 또렷하게.
-   글꼴은 Gaegu(손글씨), 제목은 Nanum Pen Script. html[data-look=pop] 일 때만 적용됩니다. */
+/* 비비드(팝) 화면 — 밝은 크림 바탕, 흰 카드, 검정 글자. 낙서 장식(주황 손선, 테이프, 항목마다 색 막대)을 더한 스타일.
+   제목만 손글씨, 본문과 메뉴는 읽기 쉬운 글꼴. html[data-look=pop] 일 때만 적용됩니다. */
 html[data-look=pop] {
   --hand: "Nanum Pen Script", "Gaegu", "Segoe Print", var(--font);
-  --font: "Gaegu", "Nanum Pen Script", "Pretendard Variable", "Malgun Gothic", sans-serif;
-  --fog: #0B0B0B;                          /* 바탕: 검정 */
-  --fog-2: #161616;
-  --paper: #121212;                        /* 패널 */
-  --ink: #F7F2EA; --ink-2: #F7F2EA; --ink-3: #CFC8BD;   /* 크림색 글자 */
-  --rule: #2A2A2A;
-  --pen: #E36FA6; --pen-soft: #2A1620;     /* 로즈 핑크: 강조 전용 */
-  --marker: #E36FA6; --marker-soft: #2A1620;
-  --red: #E36FA6; --green: #E36FA6;
-  --work: #E36FA6; --work-soft: #2A1620;
-  --personal: #E36FA6; --personal-soft: #2A1620;
-  --system: #CFC8BD; --system-soft: #1E1E1E;
-  --shadow-1: 0 0 0 1px #2A2A2A; --shadow-2: 0 0 0 1px #3A3A3A, 0 12px 30px rgba(0,0,0,.6);
+  --font: "Pretendard Variable", "Pretendard", -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --fog: #FBF8F1;                          /* 크림색 바탕 */
+  --fog-2: #F3EEE3;
+  --paper: #FFFFFF;
+  --ink: #111111; --ink-2: #111111; --ink-3: #444444;
+  --rule: #E5E0D5;
+  --pen: #F26B1D; --pen-soft: #FFEBDD;     /* 주황: 낙서 선, 선택 */
+  --marker: #FFE14D; --marker-soft: #FFF6C7;
+  --red: #E0457B; --green: #2E9E6A;
+  --work: #3B6FD8; --work-soft: #E4ECFB;
+  --personal: #2E9E6A; --personal-soft: #DDF3E8;
+  --system: #8B5CF6; --system-soft: #EEE7FD;
+  --shadow-1: 0 1px 2px rgba(0,0,0,.06), 0 4px 12px rgba(0,0,0,.06);
+  --shadow-2: 0 2px 6px rgba(0,0,0,.08), 0 14px 34px rgba(0,0,0,.12);
   --r-s: 10px; --r-m: 14px; --r-l: 18px;
-  color-scheme: dark;
+  color-scheme: light;
 }
 html[data-look=pop] body {
   background-color: var(--fog);
-  background-image: radial-gradient(rgba(255,255,255,.05) 1.2px, transparent 1.4px);
-  background-size: 14px 14px;
-  color: var(--ink); font-family: var(--font); font-size: 17px; font-weight: 700; line-height: 1.4;
+  background-image: radial-gradient(rgba(0,0,0,.05) 1px, transparent 1.2px);
+  background-size: 16px 16px;
+  color: var(--ink); font-family: var(--font); font-size: 15px; font-weight: 500; line-height: 1.55;
 }
 html[data-look=pop] button, html[data-look=pop] input, html[data-look=pop] select, html[data-look=pop] textarea { font-family: var(--font); }
-html[data-look=pop] ::selection { background: #E36FA6; color: #0B0B0B; }
-html[data-look=pop] a { color: #E36FA6; text-decoration: underline; text-underline-offset: 3px; }
-html[data-look=pop] :focus-visible { outline: 2px solid #E36FA6; outline-offset: 2px; }
+html[data-look=pop] ::selection { background: #FFE14D; color: #111111; }
+html[data-look=pop] a { color: #F26B1D; text-decoration: underline; text-underline-offset: 3px; }
+html[data-look=pop] :focus-visible { outline: 2px solid #F26B1D; outline-offset: 2px; }
 
 /* 흐린 글자 방지 */
 html[data-look=pop] .hint, html[data-look=pop] small, html[data-look=pop] .muted, html[data-look=pop] .sub,
-html[data-look=pop] [style*="opacity"] { color: #CFC8BD !important; opacity: 1 !important; font-weight: 500; }
+html[data-look=pop] [style*="opacity"] { color: #444444 !important; opacity: 1 !important; font-weight: 500; }
 
-/* 패널: 검정 바탕 위 얇은 테두리, 둥근 모서리 */
-html[data-look=pop] .main { background: var(--paper); border: 1px solid #2A2A2A; border-radius: 18px; }
-html[data-look=pop] .list-pane { background: #0F0F0F; border-right: 1px solid #2A2A2A; }
-html[data-look=pop] .list-item { border-bottom: 1px solid #1F1F1F; color: var(--ink); background: transparent; }
-html[data-look=pop] .list-item:hover { background: #1A1A1A; }
-/* 선택한 목록 항목: 핑크 */
-html[data-look=pop] .list-pane .list-item[aria-selected=true] { background: #E36FA6; }
-html[data-look=pop] .list-pane .list-item[aria-selected=true], html[data-look=pop] .list-pane .list-item[aria-selected=true] * { color: #0B0B0B !important; }
+/* 패널: 흰 카드, 얇은 테두리, 부드러운 그림자, 모서리에 노란 테이프 한 조각 */
+html[data-look=pop] .main { position: relative; background: var(--paper); border: 1px solid #E5E0D5; border-radius: 18px; box-shadow: var(--shadow-1); }
+html[data-look=pop] .main::before { content: ""; position: absolute; top: -9px; right: 28px; width: 92px; height: 22px; z-index: 2; pointer-events: none;
+  background: rgba(255,225,77,.85); transform: rotate(4deg); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+html[data-look=pop] .list-pane { background: #FFFFFF; border-right: 1px solid #E5E0D5; }
+html[data-look=pop] .list-item { border-bottom: 1px solid #F0EBE0; color: var(--ink); background: transparent; font-weight: 600; }
+html[data-look=pop] .list-item:hover { background: #FBF8F1; }
+/* 항목마다 왼쪽 색 막대 */
+html[data-look=pop] .list-pane .list-item { border-left: 5px solid #3B6FD8; }
+html[data-look=pop] .list-pane .list-item:nth-child(4n+2) { border-left-color: #F26B1D; }
+html[data-look=pop] .list-pane .list-item:nth-child(4n+3) { border-left-color: #2E9E6A; }
+html[data-look=pop] .list-pane .list-item:nth-child(4n+4) { border-left-color: #E0457B; }
+html[data-look=pop] .list-pane .list-item[aria-selected=true] { background: #FFF3E8; }
 
-/* 메뉴: 기본은 검정, 선택한 메뉴만 핑크 */
-html[data-look=pop] .nav button { border: 1px solid #2A2A2A; border-radius: 999px; background: #121212; color: var(--ink); font-weight: 700; margin-bottom: 6px; }
-html[data-look=pop] .nav button:hover { border-color: #E36FA6; }
+/* 메뉴: 흰 알약 모양, 선택하면 주황 막대 */
+html[data-look=pop] .nav button { border: 1px solid #E5E0D5; border-radius: 12px; background: #FFFFFF; color: var(--ink); font-weight: 700; margin-bottom: 6px; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+html[data-look=pop] .nav button:hover { border-color: #F26B1D; }
 html[data-look=pop] .nav button[aria-current=page], html[data-look=pop] .nav button[aria-selected=true], html[data-look=pop] .nav button.on {
-  background: #E36FA6; color: #0B0B0B; border-color: #E36FA6; }
+  background: #FFEBDD; color: #111111; border-color: #F26B1D; box-shadow: inset 4px 0 0 #F26B1D; }
 html[data-look=pop] .nav button[aria-current=page] *, html[data-look=pop] .nav button[aria-selected=true] *, html[data-look=pop] .nav button.on * { color: inherit !important; }
+/* 그룹 이름: 노란 테이프 조각 */
+html[data-look=pop] .nav-label { font-family: var(--font); font-size: 12px; font-weight: 800; letter-spacing: .03em; color: #111111; background: #FFE14D; padding: 1px 9px 2px; margin: 6px 0 6px 2px; display: inline-flex; border-radius: 4px; transform: rotate(-1.5deg); }
+html[data-look=pop] .nav-label::before { background: #111111 !important; }
 
-/* 그룹 이름: 크림색 라벨 (검정 글씨) */
-html[data-look=pop] .nav-label { font-family: var(--hand); font-weight: 700; color: #0B0B0B; background: #F7F2EA; font-size: 16px; padding: 0 10px 2px; margin: 6px 0 6px 2px; display: inline-flex; border-radius: 999px; }
-html[data-look=pop] .nav-label::before { background: #0B0B0B !important; }
-
-/* 버튼: 검정 캡슐, 주요 버튼만 핑크 */
-html[data-look=pop] .btn { background: #161616; color: var(--ink); border: 1px solid #3A3A3A; border-radius: 999px; font-weight: 800; }
-html[data-look=pop] .btn:hover { border-color: #E36FA6; color: #E36FA6; }
-html[data-look=pop] .btn:active { transform: translateY(1px); }
-html[data-look=pop] .btn.primary { background: #E36FA6; color: #0B0B0B; border-color: #E36FA6; }
-html[data-look=pop] .btn.primary:hover { background: #F2A7C6; color: #0B0B0B; border-color: #F2A7C6; }
+/* 버튼: 흰 알약, 주요 버튼은 주황 */
+html[data-look=pop] .btn { background: #FFFFFF; color: var(--ink); border: 1px solid #111111; border-radius: 999px; font-weight: 700; box-shadow: 2px 2px 0 #111111; }
+html[data-look=pop] .btn:hover { background: #FFF3E8; border-color: #F26B1D; }
+html[data-look=pop] .btn:active { transform: translate(1px, 1px); box-shadow: 0 0 0 #111111; }
+html[data-look=pop] .btn.primary { background: #F26B1D; color: #111111; border-color: #111111; }
+html[data-look=pop] .btn.primary:hover { background: #FF8A4C; color: #111111; }
 
 /* 입력칸 */
 html[data-look=pop] input[type=text], html[data-look=pop] input[type=password], html[data-look=pop] input[type=search],
 html[data-look=pop] input[type=date], html[data-look=pop] input[type=time], html[data-look=pop] input[type=number],
 html[data-look=pop] input[type=url], html[data-look=pop] input[type=email], html[data-look=pop] select, html[data-look=pop] textarea {
-  background: #0B0B0B; color: var(--ink); border: 1px solid #3A3A3A; border-radius: 12px; font-weight: 600; }
-html[data-look=pop] input::placeholder, html[data-look=pop] textarea::placeholder { color: #9A958C; opacity: 1; }
-html[data-look=pop] input:focus, html[data-look=pop] select:focus, html[data-look=pop] textarea:focus { border-color: #E36FA6; box-shadow: 0 0 0 3px rgba(227,111,166,.25); }
+  background: #FFFFFF; color: var(--ink); border: 1px solid #CFC8BB; border-radius: 10px; font-weight: 500; }
+html[data-look=pop] input::placeholder, html[data-look=pop] textarea::placeholder { color: #6B665E; opacity: 1; }
+html[data-look=pop] input:focus, html[data-look=pop] select:focus, html[data-look=pop] textarea:focus { border-color: #F26B1D; box-shadow: 0 0 0 3px rgba(242,107,29,.18); }
 
 /* 대화상자·알림 */
-html[data-look=pop] dialog { background: var(--paper); border: 1px solid #3A3A3A; border-radius: 18px; box-shadow: var(--shadow-2); color: var(--ink); }
-html[data-look=pop] dialog::backdrop { background: rgba(0,0,0,.75); }
-html[data-look=pop] .toast { background: #F7F2EA; color: #0B0B0B; border: 0; font-weight: 800; }
+html[data-look=pop] dialog { background: #FFFFFF; border: 1px solid #111111; border-radius: 18px; box-shadow: var(--shadow-2); color: var(--ink); }
+html[data-look=pop] dialog::backdrop { background: rgba(17,17,17,.35); }
+html[data-look=pop] .toast { background: #111111; color: #FFFFFF; border: 0; font-weight: 700; }
 
-/* 날짜: 오늘만 핑크 */
-html[data-look=pop] .cal .cell.sat .num > span:first-child { color: #CFC8BD; }
-html[data-look=pop] .cal .cell.today { background: #2A1620; }
-html[data-look=pop] .cal .cell.today .num > span:first-child { color: #E36FA6; font-weight: 900; }
+/* 날짜 */
+html[data-look=pop] .cal .cell.sat .num > span:first-child { color: #3B6FD8; }
+html[data-look=pop] .cal .cell.today { background: #FFEBDD; }
+html[data-look=pop] .cal .cell.today .num > span:first-child { color: #111111; font-weight: 900; }
 
-/* 제목: 크림색 손글씨 + 검정 입체 (핑크 없이) */
-html[data-look=pop] h1, html[data-look=pop] h2, html[data-look=pop] h3 {
-  color: #F7F2EA; font-family: var(--hand); font-weight: 700; letter-spacing: .01em;
-  text-shadow: none;
-}
-html[data-look=pop] h1 { font-size: 2.5em; line-height: 1.1; }
-html[data-look=pop] h2 { font-size: 1.6em; transform: rotate(-1deg); display: inline-block; }
-/* 밑줄: 핑크 낙서 선 (강조) */
-html[data-look=pop] h2::after { content: ""; display: block; height: 10px; margin-top: 2px; width: 100%;
-  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 10' preserveAspectRatio='none'><path d='M2 6 Q 50 1 100 5 T 198 4' stroke='%23E36FA6' stroke-width='4' fill='none' stroke-linecap='round'/></svg>") no-repeat left / 100% 100%; }
+/* 제목: 검정 손글씨 + 주황 낙서 밑줄 (레퍼런스의 '설정' 제목처럼) */
+html[data-look=pop] h1 { font-family: var(--hand); font-size: 2.4em; font-weight: 700; color: #111111; line-height: 1.1; position: relative; display: inline-block; -webkit-text-stroke: 0; text-shadow: none; }
+html[data-look=pop] h1::after { content: ""; position: absolute; left: -4px; right: -8px; bottom: -8px; height: 12px; pointer-events: none;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12' preserveAspectRatio='none'><path d='M2 7 Q 60 2 110 6 T 198 5' stroke='%23F26B1D' stroke-width='4' fill='none' stroke-linecap='round'/></svg>") no-repeat left / 100% 100%; }
+html[data-look=pop] h2, html[data-look=pop] h3 { font-family: var(--font); font-weight: 800; color: #111111; text-shadow: none; -webkit-text-stroke: 0; font-size: 1.1em; }
+html[data-look=pop] h2::before, html[data-look=pop] h2::after, html[data-look=pop] h1::before { content: none; display: none; }
 
 /* 설정 화면의 테마 카드 미리보기 */
-html[data-look=pop] .theme-card.t-pop .theme-prev i:nth-child(1) { background: #0B0B0B; }
-html[data-look=pop] .theme-card.t-pop .theme-prev i:nth-child(2) { background: #E36FA6; }
-html[data-look=pop] .theme-card.t-pop .theme-prev i:nth-child(3) { background: #F7F2EA; }
+html[data-look=pop] .theme-card.t-pop .theme-prev i:nth-child(1) { background: #FBF8F1; }
+html[data-look=pop] .theme-card.t-pop .theme-prev i:nth-child(2) { background: #F26B1D; }
+html[data-look=pop] .theme-card.t-pop .theme-prev i:nth-child(3) { background: #FFE14D; }
 .theme-card.t-pop b, .theme-card.t-pop span { color: var(--ink); }
-.theme-card.t-pop[aria-pressed=true] { border: 1px solid #E36FA6; }
+.theme-card.t-pop[aria-pressed=true] { border: 1px solid #F26B1D; box-shadow: 0 0 0 1px #F26B1D; }
 
 /* 폰 아래 메뉴 막대 */
-html[data-look=pop] .mobile-bar { background: rgba(11,11,11,.97); border-top: 1px solid #2A2A2A; }
-html[data-look=pop] .mobile-bar button { color: #CFC8BD; }
-html[data-look=pop] .mobile-bar button[aria-current=page] { color: #E36FA6; }
-
-/* Gumroad 느낌: 데스크톱에서 핑크 동전 스티커가 가장자리에서 살짝 보임 (장식, 클릭은 통과) */
-html[data-look=pop] body::after { content: ""; position: fixed; right: -26px; bottom: 96px; width: 104px; height: 104px; border-radius: 50%; pointer-events: none; z-index: 1;
-  background: radial-gradient(circle at 34% 30%, #FBC6DE 0%, #E36FA6 52%, #A8426F 100%); border: 3px solid #000; box-shadow: 4px 4px 0 #000; }
-@media (max-width: 860px) { html[data-look=pop] body::after { display: none; } }
-
-/* 프리하고 낙서 같은 느낌: 틀을 조금씩 비틀고, 테두리는 손으로 그린 듯 비대칭 모서리, 그림자는 스프레이처럼 흐리게.
-   글자와 조작 위치는 그대로 두고 장식만 더합니다. */
-html[data-look=pop] .main { border-radius: 26px 10px 30px 12px; border: 1.5px solid #3A3A3A; box-shadow: 6px 8px 0 -2px #0B0B0B, 10px 12px 18px rgba(227,111,166,.18); }
-html[data-look=pop] .list-pane { border-radius: 0 22px 14px 0; }
-html[data-look=pop] .btn { border-radius: 255px 18px 225px 16px / 18px 225px 16px 255px; }
-html[data-look=pop] .btn.primary { border-radius: 22px 255px 18px 225px / 255px 18px 225px 20px; }
-html[data-look=pop] .nav button { border-radius: 16px 999px 14px 999px; transform: rotate(-0.6deg); }
-html[data-look=pop] .nav button:nth-of-type(2n) { transform: rotate(0.7deg) translateX(4px); }
-html[data-look=pop] .nav button:nth-of-type(3n) { transform: rotate(-1.2deg) translateX(-3px); }
-html[data-look=pop] .nav button:hover { transform: rotate(0deg) translateX(0) scale(1.02); }
-html[data-look=pop] .nav-label { transform: rotate(-3deg); background: #E36FA6; color: #0B0B0B; }
-html[data-look=pop] .nav-label:nth-of-type(2n) { transform: rotate(2deg); background: #F7F2EA; }
-/* 스프레이 낙서 얼룩: 제목 옆에 핑크 흐린 얼룩 */
-html[data-look=pop] h1 { position: relative; display: inline-block; }
-html[data-look=pop] h1::before { content: ""; position: absolute; left: -14px; top: -6px; right: -18px; bottom: -4px; z-index: -1; border-radius: 40% 60% 55% 45% / 55% 40% 60% 45%;
-  background: radial-gradient(ellipse at 40% 50%, rgba(227,111,166,.35), rgba(227,111,166,.08) 70%, transparent 75%); filter: blur(1px); }
-/* 낙서 체크 표시 같은 선을 목록 선택에 */
-html[data-look=pop] .list-pane .list-item[aria-selected=true] { border-radius: 14px 6px 16px 8px; margin: 3px 6px; }
-
-/* 위쪽 얇은 띠: 핑크 한 가지 */
-html[data-look=pop] body::before { content: ""; position: fixed; left: 0; right: 0; top: 0; height: 3px; z-index: 9999; pointer-events: none; background: #E36FA6; }
-
-/* ===== 핑크는 가끔만: 주요 버튼과 동전 스티커에만 남기고, 나머지 강조는 크림색으로 ===== */
-html[data-look=pop] body::before { display: none; }
-html[data-look=pop] .nav button[aria-current=page], html[data-look=pop] .nav button[aria-selected=true], html[data-look=pop] .nav button.on {
-  background: #F7F2EA; color: #0B0B0B; border-color: #F7F2EA; box-shadow: 4px 4px 0 #3A3A3A; }
-html[data-look=pop] .nav button:hover { border-color: #F7F2EA; }
-html[data-look=pop] .list-pane .list-item[aria-selected=true] { background: #2A2A2A; box-shadow: inset 3px 0 0 #F7F2EA; }
-html[data-look=pop] .list-pane .list-item[aria-selected=true], html[data-look=pop] .list-pane .list-item[aria-selected=true] * { color: #F7F2EA !important; }
-html[data-look=pop] .nav-label, html[data-look=pop] .nav-label:nth-of-type(2n) { background: #F7F2EA; color: #0B0B0B; }
-html[data-look=pop] .btn:hover { border-color: #F7F2EA; color: #F7F2EA; }
-html[data-look=pop] .btn.primary:hover { color: #0B0B0B; }
-html[data-look=pop] .cal .cell.today { background: #F7F2EA; }
-html[data-look=pop] .cal .cell.today .num > span:first-child { color: #0B0B0B; }
-html[data-look=pop] h2::after { filter: grayscale(1) brightness(1.6); }
-html[data-look=pop] h1::before { background: radial-gradient(ellipse at 40% 50%, rgba(247,242,234,.08), transparent 75%); }
-html[data-look=pop] .main { box-shadow: 6px 8px 0 -2px #0B0B0B; }
-html[data-look=pop] .mobile-bar button[aria-current=page] { color: #F7F2EA; }
-html[data-look=pop] input:focus, html[data-look=pop] select:focus, html[data-look=pop] textarea:focus { border-color: #F7F2EA; box-shadow: 0 0 0 3px rgba(247,242,234,.18); }
-html[data-look=pop] a { color: #F7F2EA; }
-
-/* ===== 거리 벽화 느낌: 노란 제목에 굵은 검은 외곽선, 나무 판자 바탕, 노란 테이프 라벨 ===== */
-html[data-look=pop] body { background-color: #0B0B0B; background-image: none; }
-html[data-look=pop] h1, html[data-look=pop] h2 {
-  color: #FFE14D; -webkit-text-stroke: 3px #0B0B0B; paint-order: stroke fill; text-shadow: none; font-family: var(--hand); font-weight: 700;
-}
-html[data-look=pop] h2 { -webkit-text-stroke-width: 2px; }
-html[data-look=pop] h3 { color: #F7F2EA; }
-
-/* ===== 글꼴 정리: 본문·라벨·섹션 제목은 읽기 쉬운 깔끔한 글꼴, 큰 포인트 제목(h1)만 손글씨 외곽선 ===== */
-html[data-look=pop] { --font: "Pretendard Variable", "Pretendard", -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
-html[data-look=pop] body { font-family: var(--font); font-size: 15px; font-weight: 500; line-height: 1.55; }
-html[data-look=pop] .nav-label { font-family: var(--font); font-size: 12px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
-html[data-look=pop] h2, html[data-look=pop] h3 { font-family: var(--font); font-weight: 800; font-size: 1.1em; text-shadow: none; -webkit-text-stroke: 0; transform: none; display: block; color: #F7F2EA; }
-html[data-look=pop] h2::before, html[data-look=pop] h2::after { content: none; display: none; }
-html[data-look=pop] h1 { font-family: var(--hand); font-size: 2.6em; font-weight: 700; }
-html[data-look=pop] h1::before { display: none; }
-
-/* ===== 스프레이 벽화 느낌: 거친 콘크리트 질감 위에 번진 스프레이 자국, 패널 둘레의 스프레이 번짐.
-   글자가 놓인 패널 안쪽은 진한 검정으로 두어 읽기에 방해되지 않게 했습니다. ===== */
-html[data-look=pop] body {
-  background-color: #0E0E0E;
-  background-image:
-    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .09 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
-    radial-gradient(ellipse 22% 16% at 6% 14%, rgba(227,111,166,.42), transparent 70%),
-    radial-gradient(ellipse 18% 14% at 96% 76%, rgba(54,190,180,.30), transparent 70%),
-    radial-gradient(ellipse 14% 10% at 84% 6%, rgba(255,225,77,.26), transparent 70%),
-    radial-gradient(ellipse 16% 12% at 10% 92%, rgba(255,107,44,.22), transparent 70%),
-    linear-gradient(180deg, #1A1A1A 0%, #0B0B0B 100%);
-  background-attachment: fixed;
-}
-html[data-look=pop] .main {
-  box-shadow: 14px 10px 34px rgba(227,111,166,.28), -12px -8px 30px rgba(54,190,180,.18), 6px 8px 0 -2px #0B0B0B;
-}
-html[data-look=pop] h1::before {
-  display: block; content: ""; position: absolute; left: -18px; right: -22px; top: -10px; bottom: -8px; z-index: -1; border-radius: 50%;
-  background: radial-gradient(ellipse at 45% 50%, rgba(255,225,77,.22), transparent 70%); filter: blur(2px);
-}
-html[data-look=pop] .nav-label, html[data-look=pop] .nav-label:nth-of-type(2n) { background: #FFE14D; color: #0B0B0B; border: 2px solid #0B0B0B; }
-html[data-look=pop] .theme-card.t-pop[aria-pressed=true] { border-color: #F7F2EA; }
+html[data-look=pop] .mobile-bar { background: rgba(255,255,255,.97); border-top: 1px solid #E5E0D5; }
+html[data-look=pop] .mobile-bar button { color: #444444; }
+html[data-look=pop] .mobile-bar button[aria-current=page] { color: #F26B1D; }
