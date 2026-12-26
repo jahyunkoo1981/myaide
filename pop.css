@@ -154,5 +154,14 @@ html[data-look=pop] h1, html[data-look=pop] h2 {
 }
 html[data-look=pop] h2 { -webkit-text-stroke-width: 2px; }
 html[data-look=pop] h3 { color: #F7F2EA; }
+
+/* ===== 글꼴 정리: 본문·라벨·섹션 제목은 읽기 쉬운 깔끔한 글꼴, 큰 포인트 제목(h1)만 손글씨 외곽선 ===== */
+html[data-look=pop] { --font: "Pretendard Variable", "Pretendard", -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+html[data-look=pop] body { font-family: var(--font); font-size: 15px; font-weight: 500; line-height: 1.55; }
+html[data-look=pop] .nav-label { font-family: var(--font); font-size: 12px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+html[data-look=pop] h2, html[data-look=pop] h3 { font-family: var(--font); font-weight: 800; font-size: 1.1em; text-shadow: none; -webkit-text-stroke: 0; transform: none; display: block; color: #F7F2EA; }
+html[data-look=pop] h2::before, html[data-look=pop] h2::after { content: none; display: none; }
+html[data-look=pop] h1 { font-family: var(--hand); font-size: 2.6em; font-weight: 700; }
+html[data-look=pop] h1::before { display: none; }
 html[data-look=pop] .nav-label, html[data-look=pop] .nav-label:nth-of-type(2n) { background: #FFE14D; color: #0B0B0B; border: 2px solid #0B0B0B; }
 html[data-look=pop] .theme-card.t-pop[aria-pressed=true] { border-color: #F7F2EA; }
