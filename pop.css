@@ -121,3 +121,16 @@ html[data-look=pop] .btn:hover { border-color: #8E1B1B; background: #F4E6E6; }
 html[data-look=pop] .cal .cell.today { background: #111111; }
 html[data-look=pop] .cal .cell.today .num > span:first-child { color: #FBF8F1; }
 html[data-look=pop] .toast { background: #8E1B1B; color: #FBF8F1; }
+
+/* ===== 피드백 반영: 보라·연두 제거(검정), 검색창 테두리 제거, 오늘 칸 가독성, 그룹 라벨은 테두리 없이 크게, 브랜드만 손글씨 ===== */
+html[data-look=pop] { --green: #111111; --system: #111111; --personal: #111111; --personal-soft: #EEEEEE; --system-soft: #EEEEEE; }
+html[data-look=pop] .capture-btn { background: #111111 !important; color: #FBF8F1 !important; border: 1px solid #111111 !important; box-shadow: none !important; }
+html[data-look=pop] .capture-btn:hover { background: #8E1B1B !important; border-color: #8E1B1B !important; }
+html[data-look=pop] .seg button[aria-pressed=true], html[data-look=pop] .seg button.on { background: #111111; color: #FBF8F1; }
+html[data-look=pop] input:focus, html[data-look=pop] select:focus, html[data-look=pop] textarea:focus { border-color: #CFC8BB; box-shadow: none; outline: none; }
+html[data-look=pop] input[type=search], html[data-look=pop] .hero-box, html[data-look=pop] .hero-box input { border-color: transparent !important; box-shadow: none !important; }
+html[data-look=pop] .cal .cell.today { background: #FFF3E8 !important; }
+html[data-look=pop] .cal .cell.today .num > span:first-child { color: #111111 !important; }
+html[data-look=pop] .nav-label, html[data-look=pop] .nav-label:nth-of-type(2n) { background: none; border: 0; box-shadow: none; border-radius: 0; color: #111111; font-family: var(--font); font-size: 17px; font-weight: 800; letter-spacing: 0; text-transform: none; padding: 10px 4px 4px; margin: 8px 0 4px; transform: none; }
+html[data-look=pop] .nav-label::before { display: none; }
+html[data-look=pop] .brand-name, html[data-look=pop] .brand strong, html[data-look=pop] .brand b { font-family: var(--hand); font-size: 26px; font-weight: 700; color: #111111; }
