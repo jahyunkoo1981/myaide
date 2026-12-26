@@ -33,7 +33,7 @@ html[data-look=pop] .hint, html[data-look=pop] small, html[data-look=pop] .muted
 html[data-look=pop] [style*="opacity"] { color: #D9D2C8 !important; opacity: 1 !important; font-weight: 500; }
 
 /* 패널 */
-html[data-look=pop] .main { background: var(--paper); border: 2px solid #000; border-radius: 4px; box-shadow: 5px 5px 0 #E36FA6; }
+html[data-look=pop] .main { background: var(--paper); border: 2px solid #000; border-radius: 18px; box-shadow: 5px 5px 0 #E36FA6; }
 html[data-look=pop] .list-pane { background: #181818; border-right: 2px solid #000; }
 html[data-look=pop] .list-item { border-bottom: 1px dashed #4A4A4A; color: var(--ink); background: transparent; font-weight: 700; }
 html[data-look=pop] .list-item:hover { background: #262626; }
@@ -54,7 +54,7 @@ html[data-look=pop] .nav-label { font-family: var(--hand); font-weight: 700; col
 html[data-look=pop] .nav-label::before { background: #141414 !important; }
 
 /* 버튼 */
-html[data-look=pop] .btn { background: #222; color: var(--ink); border: 2px solid #000; border-radius: 4px; font-weight: 800; box-shadow: 3px 3px 0 #000; }
+html[data-look=pop] .btn { background: #222; color: var(--ink); border: 2px solid #000; border-radius: 999px; font-weight: 800; box-shadow: 3px 3px 0 #000; }
 html[data-look=pop] .btn:hover { background: #FFE14D; color: #141414; transform: translate(-2px, -2px); box-shadow: 5px 5px 0 #E36FA6; }
 html[data-look=pop] .btn:active { transform: translate(1px, 1px); box-shadow: 0 0 0 #000; }
 html[data-look=pop] .btn.primary { background: #E36FA6; color: #141414; border-color: #000; }
