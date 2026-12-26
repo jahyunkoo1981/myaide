@@ -60,7 +60,7 @@ export async function mount(root, ctx) {
     if (!dirty || !current) return;
     dirty = false;
     current.body = ed.get();
-    if (col === 'knowledge') delete current.md;   // old Markdown text is now kept in body
+    if (col === 'knowledge') current.md = plainWithBreaks(current.body);   // plain-text copy so older phone screens (they read md) show edits
     await db.put(col, openId, strip(current));
     state.textContent = '저장됨';
   };
