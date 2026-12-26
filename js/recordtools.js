@@ -12,7 +12,7 @@ const won = n => (Math.round(Number(n) || 0)).toLocaleString('ko-KR') + '원';
 export const KINDS = {
   journal: { label: '업무일지', date: r => r.id, title: r => `${r.id} 업무일지`, text: r => plain(r.body || '') },
   notes: { label: '업무메모', date: r => r.date || day(r.updatedAt), title: r => r.title || '제목 없음', text: r => plain(r.body || '') },
-  knowledge: { label: '지식노트', date: r => day(r.updatedAt), title: r => r.title || '제목 없음', text: r => r.md || '' },
+  knowledge: { label: '지식노트', date: r => day(r.updatedAt), title: r => r.title || '제목 없음', text: r => plain(r.body || '') || r.md || '' },
   meetings: { label: '회의록', date: r => r.date, title: r => r.title || '제목 없는 회의', text: r => [r.summary && '요약:\n' + r.summary, r.transcript && '녹취:\n' + r.transcript].filter(Boolean).join('\n\n') },
   mindmaps: { label: 'AI 마인드맵', date: r => day(r.updatedAt), title: r => r.title || (r.root && r.root.text) || '마인드맵', text: r => treeText(r.root) },
   schedule: { label: '일정', date: r => r.date, title: r => r.title, text: r => [r.calendar === 'lunar' ? '음력' : '', r.yearly ? '매년' : '', r.time || '', r.memo || ''].filter(Boolean).join(' ') },

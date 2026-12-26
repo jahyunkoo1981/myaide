@@ -5,7 +5,8 @@ import { richEditor } from '../editor.js';
 
 const KINDS = {
   notes: { title: '업무메모', newLabel: '새 메모', empty: '메모가 없습니다. ‘새 메모’로 시작하세요.', placeholder: '메모 내용을 적으세요. 도구 막대의 ‘프로세스’로 흐름도를 중간에 넣을 수 있습니다.' },
-  aimd: { title: 'AIMD', newLabel: '새 AIMD', empty: '저장한 프롬프트가 없습니다. 자주 쓰는 AI 지시문을 모아 두세요.', placeholder: 'AI에게 줄 지시문을 적으세요.' }
+  aimd: { title: 'AIMD', newLabel: '새 AIMD', empty: '저장한 프롬프트가 없습니다. 자주 쓰는 AI 지시문을 모아 두세요.', placeholder: 'AI에게 줄 지시문을 적으세요.' },
+  knowledge: { title: '지식노트', newLabel: '새 노트', empty: '지식을 쌓아 보세요. ‘새 노트’로 시작하세요.', placeholder: '지식 내용을 적으세요.' }
 };
 
 export async function mount(root, ctx) {
@@ -29,6 +30,7 @@ export async function mount(root, ctx) {
     items = (await db.all(col)).sort((a, b) => col === 'notes'
       ? (b.date || '').localeCompare(a.date || '') || b.createdAt - a.createdAt
       : (a.title || '').localeCompare(b.title || '', 'ko'));
+    if (col === 'knowledge') items.forEach(i => { i.body = legacyBody(i); });
   }
   function drawList() {
     const q = search.value.trim().toLowerCase();
@@ -58,6 +60,7 @@ export async function mount(root, ctx) {
     if (!dirty || !current) return;
     dirty = false;
     current.body = ed.get();
+    if (col === 'knowledge') delete current.md;   // old Markdown text is now kept in body
     await db.put(col, openId, strip(current));
     state.textContent = '저장됨';
   };
@@ -72,6 +75,7 @@ export async function mount(root, ctx) {
     if (!id) { pane.replaceChildren(h('div', { class: 'pad empty' }, h('b', null, K.title), '왼쪽 목록에서 고르거나 새로 만드세요.')); drawList(); return; }
     const data = await db.get(col, id);
     if (!data) { pane.replaceChildren(h('div', { class: 'pad empty' }, h('b', null, '찾을 수 없습니다'), '삭제되었거나 아직 동기화되지 않았습니다.')); drawList(); return; }
+    if (col === 'knowledge') data.body = legacyBody(data);
     current = { ...data };
     // 업무메모 made while it was a diagram-only page: put that diagram into the text as an editable picture.
     let upgraded = false;
@@ -120,6 +124,32 @@ export async function mount(root, ctx) {
   await load();
   await open(ctx.param);
   return { open, cleanup: () => { save.flush(); db.events.removeEventListener('change', onChange); window.removeEventListener('pagehide', save.flush); } };
+}
+
+// Old 지식노트 pages were Markdown (md). Turn them into rich text so they open in the 업무메모 editor.
+function legacyBody(d) {
+  if (d.body || !d.md) return d.body || '';
+  let md = String(d.md);
+  const head = '# ' + (d.title || '');
+  if (d.title && md.trimStart().startsWith(head)) md = md.trimStart().slice(head.length);
+  return mdToHtml(md);
+}
+function mdToHtml(md) {
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const inline = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>');
+  const out = []; let inList = false;
+  for (const raw of md.split('\n')) {
+    const line = raw.trimEnd();
+    const li = line.match(/^\s*[-*]\s+(.*)$/);
+    if (li) { if (!inList) { out.push('<ul>'); inList = true; } out.push(`<li>${inline(li[1])}</li>`); continue; }
+    if (inList) { out.push('</ul>'); inList = false; }
+    if (!line.trim()) continue;
+    const hd = line.match(/^(#{1,3})\s+(.*)$/);
+    if (hd) out.push(hd[1].length === 1 ? `<h2>${inline(hd[2])}</h2>` : `<h3>${inline(hd[2])}</h3>`);
+    else out.push(`<p>${inline(line)}</p>`);
+  }
+  if (inList) out.push('</ul>');
+  return out.join('');
 }
 
 function plainWithBreaks(html) {

@@ -167,7 +167,7 @@ export const icons = {
   shield: '<path d="M12 3.5 5 6v5.5c0 4.2 2.9 7.6 7 9 4.1-1.4 7-4.8 7-9V6z"/><path d="M9 12.5h6"/>',
   code: '<path d="m8.5 8-4 4 4 4M15.5 8l4 4-4 4M13.5 5.5l-3 13"/>',
   aimd: '<path d="M4 6h16v10H9l-5 4z"/><path d="M8 10h8M8 13h5"/>',
-  knowledge: '<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="8" r="2.5"/><circle cx="10" cy="18" r="2.5"/><path d="M8 7.5l7.6 1M7 8.3l2.2 7.4M16.4 10l-4.6 6.2"/>',
+  knowledge: '<path d="M6 3h11a2 2 0 0 1 2 2v14H8a2 2 0 0 0-2 2z"/><path d="M6 3v16M9 8h5M9 11.5h5"/>',
   schedule: '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
   milestones: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
   ledger: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 15h2"/>',
