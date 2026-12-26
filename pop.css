@@ -68,6 +68,20 @@ html[data-look=pop] .cal .cell.today .num > span:first-child { color: #1F1F24; f
 /* 제목 */
 html[data-look=pop] h1, html[data-look=pop] h2, html[data-look=pop] h3 { color: var(--ink); font-weight: 700; }
 
+/* 입력칸 포커스: 파란 테두리 대신 따뜻한 머스터드 톤으로 옅게 */
+html[data-look=pop] input:focus, html[data-look=pop] select:focus, html[data-look=pop] textarea:focus { border-color: #1F1F24; box-shadow: 0 0 0 3px #F7EDCF; }
+html[data-look=pop] :focus-visible { outline: 2px solid #D9A21B; outline-offset: 2px; }
+
+/* 색 변화: 목록은 옅은 머스터드 톤, 그룹 이름 앞 점은 각기 다른 색 */
+html[data-look=pop] .list-pane { background: #F4EEDC; }
+html[data-look=pop] .list-pane .list-item:hover { background: #EDE4CB; }
+html[data-look=pop] .nav-label::before { background: #3B55C4 !important; }
+html[data-look=pop] .nav-label:nth-of-type(2n)::before { background: #B9533A !important; }
+html[data-look=pop] .nav button:nth-of-type(4n+2) { box-shadow: inset 3px 0 0 #3B55C4, var(--shadow-1); }
+html[data-look=pop] .nav button:nth-of-type(4n+4) { box-shadow: inset 3px 0 0 #D9A21B, var(--shadow-1); }
+html[data-look=pop] .btn.primary { background: #B9533A; border-color: #B9533A; }
+html[data-look=pop] .btn.primary:hover { background: #9E4530; }
+
 /* 살짝 힙한 포인트: 위쪽 얇은 색 띠, 바탕의 희미한 점 격자 */
 html[data-look=pop] body::before { content: ""; position: fixed; left: 0; right: 0; top: 0; height: 4px; z-index: 9999; pointer-events: none;
   background: linear-gradient(90deg, #3B55C4 0 33.3%, #D9A21B 33.3% 66.6%, #B9533A 66.6% 100%); }
