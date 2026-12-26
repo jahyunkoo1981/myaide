@@ -127,3 +127,23 @@ html[data-look=pop] .list-pane .list-item[aria-selected=true] { border-radius: 1
 
 /* 위쪽 얇은 띠: 핑크 한 가지 */
 html[data-look=pop] body::before { content: ""; position: fixed; left: 0; right: 0; top: 0; height: 3px; z-index: 9999; pointer-events: none; background: #E36FA6; }
+
+/* ===== 핑크는 가끔만: 주요 버튼과 동전 스티커에만 남기고, 나머지 강조는 크림색으로 ===== */
+html[data-look=pop] body::before { display: none; }
+html[data-look=pop] .nav button[aria-current=page], html[data-look=pop] .nav button[aria-selected=true], html[data-look=pop] .nav button.on {
+  background: #F7F2EA; color: #0B0B0B; border-color: #F7F2EA; box-shadow: 4px 4px 0 #3A3A3A; }
+html[data-look=pop] .nav button:hover { border-color: #F7F2EA; }
+html[data-look=pop] .list-pane .list-item[aria-selected=true] { background: #2A2A2A; box-shadow: inset 3px 0 0 #F7F2EA; }
+html[data-look=pop] .list-pane .list-item[aria-selected=true], html[data-look=pop] .list-pane .list-item[aria-selected=true] * { color: #F7F2EA !important; }
+html[data-look=pop] .nav-label, html[data-look=pop] .nav-label:nth-of-type(2n) { background: #F7F2EA; color: #0B0B0B; }
+html[data-look=pop] .btn:hover { border-color: #F7F2EA; color: #F7F2EA; }
+html[data-look=pop] .btn.primary:hover { color: #0B0B0B; }
+html[data-look=pop] .cal .cell.today { background: #F7F2EA; }
+html[data-look=pop] .cal .cell.today .num > span:first-child { color: #0B0B0B; }
+html[data-look=pop] h2::after { filter: grayscale(1) brightness(1.6); }
+html[data-look=pop] h1::before { background: radial-gradient(ellipse at 40% 50%, rgba(247,242,234,.08), transparent 75%); }
+html[data-look=pop] .main { box-shadow: 6px 8px 0 -2px #0B0B0B; }
+html[data-look=pop] .mobile-bar button[aria-current=page] { color: #F7F2EA; }
+html[data-look=pop] input:focus, html[data-look=pop] select:focus, html[data-look=pop] textarea:focus { border-color: #F7F2EA; box-shadow: 0 0 0 3px rgba(247,242,234,.18); }
+html[data-look=pop] a { color: #F7F2EA; }
+html[data-look=pop] .theme-card.t-pop[aria-pressed=true] { border-color: #F7F2EA; }
