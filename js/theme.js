@@ -14,3 +14,12 @@ export function applyTheme(mode = themeMode()) {
   themeEvents.dispatchEvent(new Event('change'));
 }
 mq.addEventListener?.('change', () => { if (themeMode() === 'system') applyTheme('system'); });
+
+// 비비드(화려한) 화면: 화이트·다크와 따로 켜고 끕니다. 'pop'이면 밝은 바탕에 원색 블록(pop.css)을 씁니다.
+const LOOK_KEY = 'myaide.look';
+export function lookMode() { try { return localStorage.getItem(LOOK_KEY) || 'classic'; } catch { return 'classic'; } }
+export function applyLook(look = lookMode()) {
+  try { localStorage.setItem(LOOK_KEY, look); } catch { }
+  document.documentElement.dataset.look = look;
+  themeEvents.dispatchEvent(new Event('change'));
+}

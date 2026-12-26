@@ -11,7 +11,7 @@ import { usageSection } from './usagepanel.js';
 import { privacySection } from './privacypanel.js';
 import { phoneMenuEditor } from './phonemenu.js';
 import { receiptLearnSection } from './receiptlearnpanel.js';
-import { themeMode, applyTheme } from '../theme.js';
+import { themeMode, applyTheme, lookMode, applyLook } from '../theme.js';
 import * as profile from '../profile.js';
 
 export async function mount(root) {
@@ -80,9 +80,12 @@ export async function mount(root) {
   } });
 
   // 화면 테마 (이 기기에만 적용)
-  const themeCard = (mode, label, sub) => h('button', { type: 'button', class: 'theme-card t-' + mode, 'aria-pressed': String(themeMode() === mode), onclick: e => {
-    applyTheme(mode); e.currentTarget.parentElement.querySelectorAll('.theme-card').forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget)));
+  const themeCard = (mode, label, sub) => h('button', { type: 'button', class: 'theme-card t-' + mode, 'aria-pressed': String(themeMode() === mode && lookMode() !== 'pop'), onclick: e => {
+    applyLook('classic'); applyTheme(mode); e.currentTarget.parentElement.querySelectorAll('.theme-card').forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget)));
   } }, h('span', { class: 'theme-prev' }, h('i'), h('i'), h('i')), h('b', null, label), h('span', null, sub));
+  const popCard = h('button', { type: 'button', class: 'theme-card t-pop', 'aria-pressed': String(lookMode() === 'pop'), onclick: e => {
+    applyTheme('light'); applyLook('pop'); e.currentTarget.parentElement.querySelectorAll('.theme-card').forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget)));
+  } }, h('span', { class: 'theme-prev' }, h('i'), h('i'), h('i')), h('b', null, '비비드'), h('span', null, '원색으로 화려하게, 글자는 선명하게'));
   // 관리자: 사용자 승인 관리 (관리자 키가 있거나, 아직 승인 확인을 켜지 않은 경우에만 보임)
   const L = await import('../license.js');
   const adminSection = (await L.isAdmin()) || !L.enabled() ? h('section', null, h('h2', null, '관리자'),
@@ -109,8 +112,8 @@ export async function mount(root) {
   body.append(...[
     profileSection,
     h('section', null, h('h2', null, '화면 테마'),
-      h('div', { class: 'theme-cards' }, themeCard('light', '화이트', '밝은 화면'), themeCard('dark', '다크', '어두운 화면, 밤에 편함'), themeCard('system', '시스템 설정', 'PC·폰 설정을 따라 자동')),
-      h('p', { class: 'hint' }, '이 기기에만 적용됩니다. PC는 화이트, 폰은 다크처럼 기기마다 다르게 쓸 수 있습니다.')),
+      h('div', { class: 'theme-cards' }, themeCard('light', '화이트', '밝은 화면'), themeCard('dark', '다크', '어두운 화면, 밤에 편함'), themeCard('system', '시스템 설정', 'PC·폰 설정을 따라 자동'), popCard),
+      h('p', { class: 'hint' }, '이 기기에만 적용됩니다. PC는 화이트, 폰은 다크처럼 기기마다 다르게 쓸 수 있습니다. 비비드는 밝은 바탕에 원색 블록을 쓰는 화면입니다.')),
     (() => { const ed = phoneMenuEditor(); return h('section', null, h('h2', null, '폰 메뉴'),
       h('p', { class: 'hint', style: { margin: 0 } }, '폰에서는 여기서 고른 메뉴만 큰 타일로 나옵니다. 위에서부터 홈 화면 순서이고, 앞의 3개는 아래 막대에도 들어갑니다. 모든 기기에 같이 적용됩니다.'),
       ed.el, h('div', { class: 'row' }, h('button', { class: 'btn small primary', onclick: ed.save }, '폰 메뉴 저장'))); })(),
