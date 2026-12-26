@@ -134,3 +134,43 @@ html[data-look=pop] .cal .cell.today .num > span:first-child { color: #111111 !i
 html[data-look=pop] .nav-label, html[data-look=pop] .nav-label:nth-of-type(2n) { background: none; border: 0; box-shadow: none; border-radius: 0; color: #111111; font-family: var(--font); font-size: 17px; font-weight: 800; letter-spacing: 0; text-transform: none; padding: 10px 4px 4px; margin: 8px 0 4px; transform: none; }
 html[data-look=pop] .nav-label::before { display: none; }
 html[data-look=pop] .brand-name, html[data-look=pop] .brand strong, html[data-look=pop] .brand b { font-family: var(--hand); font-size: 26px; font-weight: 700; color: #111111; }
+
+/* ===== 원색 레이어: 빨강·파랑·노랑·초록만 쓰고, 글자는 항상 검정 또는 흰색. 보라·핑크·연두 계열은 쓰지 않음 ===== */
+html[data-look=pop] {
+  --pen: #1F4FD6; --pen-soft: #E3EBFB;     /* 원색 파랑 */
+  --red: #E63329; --green: #1E9B4B; --marker: #FFC914; --marker-soft: #FFF4CC;
+  --work: #1F4FD6; --work-soft: #E3EBFB;
+  --personal: #1E9B4B; --personal-soft: #DFF2E6;
+  --system: #111111; --system-soft: #EEEEEE;
+}
+/* 맨 위 띠: 빨강·노랑·파랑·초록 */
+html[data-look=pop] body::before { display: block !important; content: ""; position: fixed; left: 0; right: 0; top: 0; height: 6px; z-index: 9999; pointer-events: none;
+  background: linear-gradient(90deg, #E63329 0 25%, #FFC914 25% 50%, #1F4FD6 50% 75%, #1E9B4B 75% 100%); }
+/* 링크·포커스: 파랑 */
+html[data-look=pop] a { color: #1F4FD6; }
+html[data-look=pop] :focus-visible { outline: 2px solid #1F4FD6; outline-offset: 2px; }
+/* 메뉴: 왼쪽에 원색 블록을 하나씩 (빨강·파랑·노랑·초록 순환) */
+html[data-look=pop] .nav button { border: 1px solid #E5E0D5; border-left: 8px solid #E63329; border-radius: 10px; background: #FFFFFF; color: #111111; box-shadow: none; }
+html[data-look=pop] .nav button:nth-of-type(4n+2) { border-left-color: #1F4FD6; }
+html[data-look=pop] .nav button:nth-of-type(4n+3) { border-left-color: #FFC914; }
+html[data-look=pop] .nav button:nth-of-type(4n+4) { border-left-color: #1E9B4B; }
+html[data-look=pop] .nav button:hover { border-color: #111111; }
+/* 선택한 메뉴: 파랑 바탕에 흰 글씨 */
+html[data-look=pop] .nav button[aria-current=page], html[data-look=pop] .nav button[aria-selected=true], html[data-look=pop] .nav button.on { background: #1F4FD6; color: #FFFFFF; border-color: #1F4FD6; border-left-color: #1F4FD6; }
+html[data-look=pop] .nav button[aria-current=page] *, html[data-look=pop] .nav button[aria-selected=true] *, html[data-look=pop] .nav button.on * { color: #FFFFFF !important; }
+/* 목록 선택: 노랑 바탕에 검정 글씨 */
+html[data-look=pop] .list-pane .list-item[aria-selected=true] { background: #FFC914; border-left-color: #111111; }
+html[data-look=pop] .list-pane .list-item[aria-selected=true], html[data-look=pop] .list-pane .list-item[aria-selected=true] * { color: #111111 !important; }
+/* 주요 버튼: 빨강 */
+html[data-look=pop] .btn.primary { background: #E63329; color: #FFFFFF; border-color: #E63329; }
+html[data-look=pop] .btn.primary:hover { background: #C42820; color: #FFFFFF; border-color: #C42820; }
+html[data-look=pop] .btn:hover { border-color: #1F4FD6; background: #FFFFFF; color: #1F4FD6; }
+/* 달력: 토요일 파랑, 일요일 빨강, 오늘은 노랑 */
+html[data-look=pop] .cal .cell.sat .num > span:first-child { color: #1F4FD6 !important; }
+html[data-look=pop] .cal .cell.sun .num > span:first-child, html[data-look=pop] .cal .cell.sun .num { color: #E63329; }
+html[data-look=pop] .cal .cell.today { background: #FFC914 !important; }
+html[data-look=pop] .cal .cell.today .num > span:first-child { color: #111111 !important; }
+/* 제목 밑줄은 빨강 낙서 */
+html[data-look=pop] h1::after { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12' preserveAspectRatio='none'><path d='M2 7 Q 60 2 110 6 T 198 5' stroke='%23E63329' stroke-width='5' fill='none' stroke-linecap='round'/></svg>"); }
+/* 그룹 이름은 크게, 테두리 없이 */
+html[data-look=pop] .nav-label { color: #111111; font-size: 17px; }
