@@ -1,84 +1,75 @@
-/* 비비드(팝) 화면 — 원색·밝은 색 블록, 굵은 검은 테두리. 흰색은 최소로 쓰고, 글자는 모두 검정(또는 진한 색 바탕의 흰색)으로 선명하게.
-   html[data-look=pop] 일 때만 적용됩니다. 화이트·다크 설정과는 별개입니다. */
+/* 비비드(팝) 화면 — 힙한 뉴브루탈리즘 느낌. 따뜻한 회색 바탕, 굵은 검은 테두리, 포인트 색은 몇 군데에만(코발트·코랄·머스터드).
+   글자는 모두 진한 검정 또는 진한 색 바탕의 흰색. html[data-look=pop] 일 때만 적용됩니다. */
 html[data-look=pop] {
-  --fog: #FFE500; --fog-2: #FFF176;
-  --paper: #FFF27A;                       /* 흰색 대신 밝은 노랑 */
-  --ink: #000000; --ink-2: #000000; --ink-3: #111111;   /* 흐린 회색 글자 없음 */
-  --rule: #000000;
-  --pen: #0033CC; --pen-soft: #BFD0FF;
-  --marker: #FF9F1C; --marker-soft: #FFD58A;
-  --red: #C8102E; --green: #006B34;
-  --work: #0033CC; --work-soft: #BFD0FF;
-  --personal: #006B34; --personal-soft: #B8F15A;
-  --system: #6A1FBF; --system-soft: #D9C7FF;
-  --shadow-1: 3px 3px 0 #000; --shadow-2: 6px 6px 0 #000;
-  --r-s: 4px; --r-m: 6px; --r-l: 10px;
+  --fog: #E6E1D6;                          /* 따뜻한 회색 바탕 */
+  --fog-2: #DCD6C8;
+  --paper: #F7F4EE;                        /* 종이 느낌의 밝은 베이지 (순백 아님) */
+  --ink: #161616; --ink-2: #161616; --ink-3: #242424;
+  --rule: #161616;
+  --pen: #2F4BD8; --pen-soft: #D9E0FA;     /* 코발트 */
+  --marker: #F2B705; --marker-soft: #FBEDB5;   /* 머스터드 */
+  --red: #D6452B; --green: #3E7A4F;        /* 코랄 / 세이지 */
+  --work: #2F4BD8; --work-soft: #D9E0FA;
+  --personal: #3E7A4F; --personal-soft: #DCE8D8;
+  --system: #7A4FB0; --system-soft: #E4DBF2;
+  --shadow-1: 2px 2px 0 #161616; --shadow-2: 4px 4px 0 #161616;
+  --r-s: 4px; --r-m: 6px; --r-l: 8px;
   color-scheme: light;
 }
-html[data-look=pop] body { background: var(--fog); color: #000000; font-weight: 600; }
-html[data-look=pop] ::selection { background: #FF2E88; color: #FFFFFF; }
-html[data-look=pop] a { color: #0033CC; text-decoration: underline; text-underline-offset: 3px; }
-html[data-look=pop] :focus-visible { outline: 3px solid #FF2E88; outline-offset: 2px; }
+html[data-look=pop] body { background: var(--fog); color: #161616; font-weight: 500; }
+html[data-look=pop] ::selection { background: #F2B705; color: #161616; }
+html[data-look=pop] a { color: #2F4BD8; text-decoration: underline; text-underline-offset: 3px; }
+html[data-look=pop] :focus-visible { outline: 3px solid #2F4BD8; outline-offset: 2px; }
 
-/* 흐린 글자 방지: 투명도·연한 색을 모두 진하게 */
+/* 흐린 글자 방지 */
 html[data-look=pop] .hint, html[data-look=pop] small, html[data-look=pop] .muted, html[data-look=pop] .sub,
-html[data-look=pop] [style*="opacity"] { color: #000000 !important; opacity: 1 !important; font-weight: 600; }
+html[data-look=pop] [style*="opacity"] { color: #161616 !important; opacity: 1 !important; font-weight: 500; }
 
-/* 큰 틀: 노랑 바탕 위에 색 블록 */
-html[data-look=pop] .main { background: #FFF27A; border: 3px solid #000000; border-radius: 10px; box-shadow: 6px 6px 0 #000000; }
-html[data-look=pop] .list-pane { background: #FF9F1C; border-right: 3px solid #000000; }
-html[data-look=pop] .list-item { border-bottom: 2px solid #000000; color: #000000; background: #FFD58A; font-weight: 700; }
-html[data-look=pop] .list-pane .list-item:nth-child(4n+1) { background: #FFD58A; }
-html[data-look=pop] .list-pane .list-item:nth-child(4n+2) { background: #7FD8FF; }
-html[data-look=pop] .list-pane .list-item:nth-child(4n+3) { background: #C4F26B; }
-html[data-look=pop] .list-pane .list-item:nth-child(4n+4) { background: #FF9EC9; }
-html[data-look=pop] .list-item:hover { background: #FFE500; }
-html[data-look=pop] .list-pane .list-item[aria-selected=true] { background: #0033CC; box-shadow: inset 0 0 0 3px #000000; }
+/* 큰 틀: 바탕 위에 검은 테두리 카드 */
+html[data-look=pop] .main { background: var(--paper); border: 2px solid #161616; border-radius: 8px; box-shadow: 4px 4px 0 #161616; }
+html[data-look=pop] .list-pane { background: var(--paper); border-right: 2px solid #161616; }
+html[data-look=pop] .list-item { border-bottom: 1px solid #161616; color: #161616; background: transparent; font-weight: 600; }
+html[data-look=pop] .list-item:hover { background: #EDE8DC; }
+html[data-look=pop] .list-pane .list-item[aria-selected=true] { background: #2F4BD8; box-shadow: none; }
 html[data-look=pop] .list-pane .list-item[aria-selected=true], html[data-look=pop] .list-pane .list-item[aria-selected=true] * { color: #FFFFFF !important; }
 
-/* 메뉴: 항목마다 다른 원색 */
-html[data-look=pop] .nav button { border: 2px solid #000000; border-radius: 6px; box-shadow: 3px 3px 0 #000000; font-weight: 800; margin-bottom: 6px; }
-html[data-look=pop] .nav button:nth-of-type(6n+1) { background: #E4002B; color: #FFFFFF; }
-html[data-look=pop] .nav button:nth-of-type(6n+2) { background: #0033CC; color: #FFFFFF; }
-html[data-look=pop] .nav button:nth-of-type(6n+3) { background: #006B34; color: #FFFFFF; }
-html[data-look=pop] .nav button:nth-of-type(6n+4) { background: #FFE500; color: #000000; }
-html[data-look=pop] .nav button:nth-of-type(6n+5) { background: #B0007A; color: #FFFFFF; }
-html[data-look=pop] .nav button:nth-of-type(6n+6) { background: #00B8E6; color: #000000; }
-html[data-look=pop] .nav button:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 #000000; }
+/* 메뉴: 같은 틀, 선택한 메뉴만 포인트 색 */
+html[data-look=pop] .nav button { border: 2px solid #161616; border-radius: 6px; background: var(--paper); color: #161616; box-shadow: 2px 2px 0 #161616; font-weight: 700; margin-bottom: 6px; }
+html[data-look=pop] .nav button:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 #161616; }
 html[data-look=pop] .nav button[aria-current=page], html[data-look=pop] .nav button[aria-selected=true], html[data-look=pop] .nav button.on {
-  box-shadow: inset 0 0 0 4px #000000; }
-html[data-look=pop] .nav button * { color: inherit !important; }
+  background: #2F4BD8; color: #FFFFFF; }
+html[data-look=pop] .nav button[aria-current=page] *, html[data-look=pop] .nav button[aria-selected=true] *, html[data-look=pop] .nav button.on * { color: inherit !important; }
 
-/* 버튼: 흰 바탕 대신 밝은 색 */
-html[data-look=pop] .btn { background: #7FD8FF; color: #000000; border: 2px solid #000000; border-radius: 6px; font-weight: 800; box-shadow: 3px 3px 0 #000000; }
-html[data-look=pop] .btn:hover { background: #FFE500; transform: translate(-1px, -1px); box-shadow: 4px 4px 0 #000000; }
-html[data-look=pop] .btn:active { transform: translate(2px, 2px); box-shadow: 0 0 0 #000000; }
-html[data-look=pop] .btn.primary { background: #E4002B; color: #FFFFFF; border-color: #000000; }
-html[data-look=pop] .btn.primary:hover { background: #B0001F; color: #FFFFFF; }
+/* 버튼: 기본은 베이지, 주요 버튼만 코랄 */
+html[data-look=pop] .btn { background: var(--paper); color: #161616; border: 2px solid #161616; border-radius: 6px; font-weight: 700; box-shadow: 2px 2px 0 #161616; }
+html[data-look=pop] .btn:hover { background: #F2B705; transform: translate(-1px, -1px); box-shadow: 3px 3px 0 #161616; }
+html[data-look=pop] .btn:active { transform: translate(1px, 1px); box-shadow: 0 0 0 #161616; }
+html[data-look=pop] .btn.primary { background: #D6452B; color: #FFFFFF; border-color: #161616; }
+html[data-look=pop] .btn.primary:hover { background: #B83520; color: #FFFFFF; }
 
 /* 입력칸 */
 html[data-look=pop] input[type=text], html[data-look=pop] input[type=password], html[data-look=pop] input[type=search],
 html[data-look=pop] input[type=date], html[data-look=pop] input[type=time], html[data-look=pop] input[type=number],
 html[data-look=pop] input[type=url], html[data-look=pop] input[type=email], html[data-look=pop] select, html[data-look=pop] textarea {
-  background: #FFF27A; color: #000000; border: 2px solid #000000; border-radius: 6px; font-weight: 600; }
-html[data-look=pop] input:focus, html[data-look=pop] select:focus, html[data-look=pop] textarea:focus { border-color: #000000; box-shadow: 0 0 0 3px #FF2E88; }
+  background: #FFFFFF; color: #161616; border: 2px solid #161616; border-radius: 6px; font-weight: 500; }
+html[data-look=pop] input:focus, html[data-look=pop] select:focus, html[data-look=pop] textarea:focus { border-color: #161616; box-shadow: 0 0 0 3px #F2B705; }
 
 /* 대화상자·알림 */
-html[data-look=pop] dialog { background: #FFF27A; border: 3px solid #000000; border-radius: 10px; box-shadow: 8px 8px 0 #000000; color: #000000; }
-html[data-look=pop] dialog::backdrop { background: rgba(0,0,0,.5); }
-html[data-look=pop] .toast { background: #000000; color: #FFFFFF; border: 2px solid #FFE500; }
+html[data-look=pop] dialog { background: var(--paper); border: 2px solid #161616; border-radius: 8px; box-shadow: 6px 6px 0 #161616; color: #161616; }
+html[data-look=pop] dialog::backdrop { background: rgba(22,22,22,.45); }
+html[data-look=pop] .toast { background: #161616; color: #FFFFFF; border: 2px solid #161616; }
 
 /* 날짜·요일 */
-html[data-look=pop] .cal .cell.sat .num > span:first-child { color: #0033CC; }
-html[data-look=pop] .cal .cell.today { background: #FF9F1C; }
-html[data-look=pop] .cal .cell.today .num > span:first-child { color: #000000; font-weight: 900; }
+html[data-look=pop] .cal .cell.sat .num > span:first-child { color: #2F4BD8; }
+html[data-look=pop] .cal .cell.today { background: #F2B705; }
+html[data-look=pop] .cal .cell.today .num > span:first-child { color: #161616; font-weight: 800; }
 
-/* 제목은 굵게 */
-html[data-look=pop] h1, html[data-look=pop] h2, html[data-look=pop] h3 { color: #000000; font-weight: 900; }
+/* 제목 */
+html[data-look=pop] h1, html[data-look=pop] h2, html[data-look=pop] h3 { color: #161616; font-weight: 800; }
 
-/* 화면 테마 카드의 미리보기 색 (설정 화면) */
-html[data-look=pop] .theme-card.t-pop .theme-prev i:nth-child(1) { background: #E4002B; }
-html[data-look=pop] .theme-card.t-pop .theme-prev i:nth-child(2) { background: #FFE500; }
-html[data-look=pop] .theme-card.t-pop .theme-prev i:nth-child(3) { background: #0033CC; }
-.theme-card.t-pop b, .theme-card.t-pop span { color: #000000; }
-.theme-card.t-pop[aria-pressed=true] { border: 3px solid #000000; box-shadow: 4px 4px 0 #000000; }
+/* 화면 테마 카드 미리보기 (설정 화면) */
+html[data-look=pop] .theme-card.t-pop .theme-prev i:nth-child(1) { background: #E6E1D6; }
+html[data-look=pop] .theme-card.t-pop .theme-prev i:nth-child(2) { background: #2F4BD8; }
+html[data-look=pop] .theme-card.t-pop .theme-prev i:nth-child(3) { background: #F2B705; }
+.theme-card.t-pop b, .theme-card.t-pop span { color: #161616; }
+.theme-card.t-pop[aria-pressed=true] { border: 2px solid #161616; box-shadow: 3px 3px 0 #161616; }
