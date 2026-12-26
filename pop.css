@@ -101,3 +101,23 @@ html[data-look=pop] .theme-card.t-pop .theme-prev i:nth-child(3) { background: #
 html[data-look=pop] .mobile-bar { background: rgba(255,255,255,.97); border-top: 1px solid #E5E0D5; }
 html[data-look=pop] .mobile-bar button { color: #444444; }
 html[data-look=pop] .mobile-bar button[aria-current=page] { color: #F26B1D; }
+
+/* ===== 에디토리얼 힙합 느낌(레퍼런스: 흑백 사진, 굵은 좁은 대문자 제목, 빨간 손 낙서 하나): 포인트는 빨강 하나, 나머지는 검정 ===== */
+html[data-look=pop] { --pen: #8E1B1B; --pen-soft: #F4E6E6; }
+html[data-look=pop] h1 { font-family: Impact, "Arial Narrow", "Malgun Gothic", sans-serif; text-transform: uppercase; letter-spacing: .02em; font-size: 2.8em; font-weight: 400; color: #111111; }
+html[data-look=pop] h1::after { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12' preserveAspectRatio='none'><path d='M2 7 Q 60 2 110 6 T 198 5' stroke='%238E1B1B' stroke-width='4' fill='none' stroke-linecap='round'/></svg>"); }
+html[data-look=pop] h2 { font-family: Impact, "Arial Narrow", "Malgun Gothic", sans-serif; text-transform: uppercase; letter-spacing: .03em; font-weight: 400; font-size: 1.6em; color: #111111; }
+html[data-look=pop] .nav-label { background: #111111; color: #FBF8F1; transform: none; border-radius: 0; font-family: Impact, "Arial Narrow", sans-serif; font-size: 13px; letter-spacing: .06em; font-weight: 400; }
+html[data-look=pop] .nav-label::before { background: #FBF8F1 !important; }
+html[data-look=pop] .main::before { display: none; }
+html[data-look=pop] .list-pane .list-item { border-left-color: #111111; }
+html[data-look=pop] .list-pane .list-item:nth-child(4n+2), html[data-look=pop] .list-pane .list-item:nth-child(4n+3), html[data-look=pop] .list-pane .list-item:nth-child(4n+4) { border-left-color: #111111; }
+html[data-look=pop] .list-pane .list-item[aria-selected=true] { border-left-color: #8E1B1B; background: #F4E6E6; }
+html[data-look=pop] .nav button[aria-current=page], html[data-look=pop] .nav button[aria-selected=true], html[data-look=pop] .nav button.on { background: #111111; color: #FBF8F1; border-color: #111111; box-shadow: none; }
+html[data-look=pop] .nav button[aria-current=page] *, html[data-look=pop] .nav button[aria-selected=true] *, html[data-look=pop] .nav button.on * { color: #FBF8F1 !important; }
+html[data-look=pop] .btn.primary { background: #111111; color: #FBF8F1; border-color: #111111; }
+html[data-look=pop] .btn.primary:hover { background: #8E1B1B; color: #FBF8F1; border-color: #8E1B1B; }
+html[data-look=pop] .btn:hover { border-color: #8E1B1B; background: #F4E6E6; }
+html[data-look=pop] .cal .cell.today { background: #111111; }
+html[data-look=pop] .cal .cell.today .num > span:first-child { color: #FBF8F1; }
+html[data-look=pop] .toast { background: #8E1B1B; color: #FBF8F1; }
