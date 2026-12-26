@@ -18,12 +18,15 @@ html[data-look=pop] {
   color-scheme: dark;
 }
 /* 아스팔트 위 하프톤 점 */
+/* 전체 글꼴을 손글씨체로. 작은 글씨가 흐려지지 않도록 크기와 굵기를 올렸습니다. */
+html[data-look=pop] { --font: "Gaegu", "Nanum Pen Script", "Pretendard Variable", "Malgun Gothic", sans-serif; }
 html[data-look=pop] body {
   background-color: var(--fog);
   background-image: radial-gradient(rgba(255,255,255,.07) 1.2px, transparent 1.4px);
   background-size: 14px 14px;
-  color: var(--ink); font-weight: 500;
+  color: var(--ink); font-family: var(--font); font-size: 17px; font-weight: 700; line-height: 1.4;
 }
+html[data-look=pop] button, html[data-look=pop] input, html[data-look=pop] select, html[data-look=pop] textarea { font-family: var(--font); }
 html[data-look=pop] ::selection { background: #E36FA6; color: #141414; }
 html[data-look=pop] a { color: #F2A7C6; text-decoration: underline; text-underline-offset: 3px; }
 html[data-look=pop] :focus-visible { outline: 2px solid #E36FA6; outline-offset: 2px; }
