@@ -120,6 +120,8 @@ async function checkUpdate() {
     if (!r.ok) return;
     const v = await r.json(), me = await native.call('app.version');
     if (!v.version || !newer(v.version, me.version) || localStorage.getItem('myaide.skipVersion') === v.version) return;
+    // 설치된 앱: 묻지 않고 바로 내려받아 업데이트 (기록은 그대로)
+    if (me.installed) { toast(`새 버전 ${v.version}을 내려받는 중입니다. 다 받으면 MY AIDE가 잠깐 닫혔다 다시 열립니다`); await native.call('app.update', { url: v.url }); return; }
     const a = await dialog({ title: `새 버전 ${v.version}이 나왔습니다`, body: [h('p', { style: { margin: 0 } }, v.notes || ''), h('p', { class: 'hint' }, `지금 버전 ${me.version}${v.sizeMB ? ` · 받을 크기 약 ${v.sizeMB}MB` : ''}. 업데이트해도 기록은 그대로입니다.`)],
       actions: [{ label: '이 버전 건너뛰기', value: 'skip' }, { label: '나중에' }, { label: me.installed ? '지금 업데이트' : '내려받기', kind: 'primary', value: 'go' }] });
     if (a === 'skip') localStorage.setItem('myaide.skipVersion', v.version);
