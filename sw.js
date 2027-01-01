@@ -1,5 +1,5 @@
 // Offline app shell: the app opens without a connection; data lives in IndexedDB, not here.
-const VERSION = 'myaide-v3.7.9';
+const VERSION = 'myaide-v3.8.0';
 const MODELS = 'myaide-ocr-models-1';   // 영수증 인식 모델(약 21MB): 버전이 바뀌어도 다시 받지 않음
 const SHELL = [
   './', 'index.html', 'app.css', 'config.js', 'manifest.webmanifest', 'manual.md',
@@ -8,7 +8,7 @@ const SHELL = [
   'js/main.js', 'js/util.js', 'js/db.js', 'js/native.js', 'js/auth.js', 'js/backends.js', 'js/sync.js', 'js/vault.js',
   'js/prefs.js', 'js/conflicts.js', 'js/capture.js', 'js/editor.js', 'js/outline.js', 'js/naver.js', 'js/recorder.js', 'js/theme.js', 'dark.css', 'pop.css','js/views/code.js', 'js/views/devtools.js', 'js/inkpad.js', 'js/imageeditor.js', 'js/lunar.js', 'js/md.js', 'js/openai.js', 'js/usage.js', 'js/views/usagepanel.js', 'js/privacy.js', 'js/views/privacypanel.js', 'js/views/masker.js', 'js/recordtools.js', 'js/receipt.js', 'js/license.js', 'js/views/users.js', 'js/views/home.js', 'js/views/phonemenu.js', 'js/views/feedback.js', 'js/views/onboarding.js', 'js/ocrlearn.js', 'js/views/receiptlearnpanel.js', 'js/ppocr.js', 'js/ppocr.worker.js', 'js/version.js', 'js/views/hoops.js', 'js/hoopsai.js', 'js/hoopsimport.js', 'js/hoopsauto.js', 'js/profile.js', 'js/mydocs.js', 'js/views/mydocs.js', 'vendor/qrcode-generator.mjs',
   'js/views/journal.js', 'js/views/docs.js', 'js/views/knowledge.js', 'js/views/schedule.js', 'js/views/milestones.js',
-  'js/views/ledger.js', 'js/views/accounts.js', 'js/views/meetings.js', 'js/views/aide.js', 'js/views/search.js', 'privacy.html',
+  'js/views/ledger.js', 'js/views/ledgerreport.js','js/views/accounts.js', 'js/views/meetings.js', 'js/views/aide.js', 'js/views/search.js', 'privacy.html',
   'js/views/remote.js', 'js/views/backup.js', 'js/views/settings.js', 'js/views/manual.js',
   'js/flowedit.js', 'js/views/mindmap.js', 'js/views/widgets.js', 'setup.md', 'vendor/fonts/PretendardVariable.woff2',
   'remote.html', 'js/remote-guest.js', 'vendor/peerjs.min.js',

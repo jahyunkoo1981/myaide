@@ -1,6 +1,7 @@
 import { h, uid, today, won, dialog, confirmBox, toast, pad2, shrinkImage, icon } from '../util.js';
 import * as db from '../db.js';
 import * as sync from '../sync.js';
+import { reportPanel } from './ledgerreport.js';
 
 export const DEFAULT_CATS = {
   income: ['급여', '상여금', '보험금', '기타 수입'],
@@ -29,11 +30,13 @@ export async function monthSummary(month) {
 
 export async function mount(root) {
   let month = ym(new Date());
+  let mode = 'book', tab = 'out', range = 6;   // mode: book(가계부) | report(리포트)
   const head = h('div', { class: 'view-head' });
   const body = h('div', { class: 'pad' });
   root.append(head, body);
 
   const draw = async () => {
+    if (mode === 'report') { const [ry, rm] = month.split('-').map(Number); return drawReport(ry, rm); }
     const s = await monthSummary(month);
     const cats = await categories();
     const [y, m] = month.split('-').map(Number);
@@ -43,6 +46,7 @@ export async function mount(root) {
       h('button', { class: 'btn small ghost', 'aria-label': '이전 달', onclick: () => { month = prevYm(month); draw(); } }, '‹'),
       h('button', { class: 'btn small', onclick: () => { month = ym(new Date()); draw(); } }, '이번 달'),
       h('button', { class: 'btn small ghost', 'aria-label': '다음 달', onclick: () => { month = ym(new Date(y, m, 1)); draw(); } }, '›'),
+      h('button', { class: 'btn small', onclick: () => { mode = 'report'; draw(); } }, '리포트 보기'),
       h('button', { class: 'btn small', onclick: editCats }, '항목 관리'),
       h('button', { class: 'btn small', onclick: () => editBudget(s.budget) }, '예산 설정'),
       h('button', { class: 'btn small', onclick: () => edit(null, 'in') }, '+ 수입'),
@@ -77,6 +81,18 @@ export async function mount(root) {
           : h('div', { class: 'empty' }, h('b', null, '기록이 없습니다'), '영수증을 찍거나 ‘+ 지출’로 첫 내역을 넣어 보세요.')));
     void cats;
   };
+
+  // ---------- 리포트 (지출 · 수입 · 월별 흐름) ----------
+  async function drawReport(y, m) {
+    head.replaceChildren(
+      h('h1', null, `${y}년 ${m}월 리포트`),
+      h('button', { class: 'btn small ghost', 'aria-label': '이전 달', onclick: () => { month = prevYm(month); draw(); } }, '‹'),
+      h('button', { class: 'btn small', onclick: () => { month = ym(new Date()); draw(); } }, '이번 달'),
+      h('button', { class: 'btn small ghost', 'aria-label': '다음 달', onclick: () => { month = ym(new Date(y, m, 1)); draw(); } }, '›'),
+      h('button', { class: 'btn small primary', onclick: () => { mode = 'book'; draw(); } }, '가계부 보기'));
+    body.replaceChildren(await reportPanel({ month, tab, range,
+      setTab: t => { tab = t; draw(); }, setRange: n => { range = n; draw(); } }));
+  }
 
   // ---------- 영수증 찍기 → 글자 읽기 → 칸 채우기 → 저장 ----------
   const camIn = h('input', { type: 'file', accept: 'image/*', capture: 'environment', hidden: true, onchange: ev => { const f = ev.target.files[0]; ev.target.value = ''; if (f) receiptSheet(f); } });
