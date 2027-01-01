@@ -1,8 +1,8 @@
 {
-    "version":  "3.8.0",
+    "version":  "3.8.1",
     "date":  "2027-01-01",
-    "notes":  "가계부 리포트 추가 (지출·수입·월별 흐름)",
+    "notes":  "자동 업데이트 추가, 가계부 리포트 추가 (지출·수입·월별 흐름)",
     "url":  "https://github.com/jahyunkoo1981/myaide/releases/latest/download/MY-AIDE.exe",
-    "page":  "https://github.com/jahyunkoo1981/myaide/releases/tag/v3.8.0",
+    "page":  "https://github.com/jahyunkoo1981/myaide/releases/tag/v3.8.1",
     "sizeMB":  111.9
 }
