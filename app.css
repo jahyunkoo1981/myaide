@@ -1712,3 +1712,21 @@ body.widget .acc-kind { margin-bottom: 6px; }
   .rp-legend li, .rp-rank li { gap: 6px; font-size: 13px; }
   .rp-share { display: none; }
 }
+/* 가계부 리포트 보강: 한눈에 보기 · 날짜별 지출 달력 · 항목별 흐름 */
+.rp-insight { background: var(--fog); }
+.rp-insights { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 14.5px; line-height: 1.5; }
+.rp-insights li::marker { color: var(--pen); }
+.rp-hmgrid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.rp-hmh { font-size: 12px; color: var(--ink-3); text-align: center; padding-bottom: 2px; }
+.rp-hm { min-height: 46px; border-radius: 8px; background: var(--fog-2); padding: 4px 5px; display: flex; flex-direction: column; justify-content: space-between; font-size: 12px; cursor: default; }
+.rp-hm b { font-weight: 600; color: var(--ink-2); }
+.rp-hm i { font-style: normal; font-size: 11px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.rp-hm.blank { background: transparent; }
+.rp-hm.lv1 { background: #FBE3DF; }
+.rp-hm.lv2 { background: #F5B5AD; }
+.rp-hm.lv3 { background: #EC7B6E; }
+.rp-hm.lv4 { background: #E63329; }
+.rp-hm.lv3 b, .rp-hm.lv3 i, .rp-hm.lv4 b, .rp-hm.lv4 i { color: #fff; }
+.rp-spark { display: flex; align-items: flex-end; gap: 3px; height: 34px; min-width: 120px; }
+.rp-spark i { flex: 1; background: var(--fog-2); border-radius: 3px 3px 1px 1px; min-height: 2px; }
+.rp-spark i.cur { background: var(--pen); }

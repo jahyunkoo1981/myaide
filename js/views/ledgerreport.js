@@ -89,6 +89,105 @@ function rankBlock(title, rows, fmt) {
       h('span', { class: 'rp-no' }, i + 1), h('span', { class: 'rp-name' }, fmt(r).label), h('span', { class: 'rp-amt' }, won(r.v)), h('span', { class: 'rp-sub muted' }, fmt(r).sub)))) : h('p', { class: 'muted' }, '기록이 없습니다.'));
 }
 
+function weekTotals(list) {
+  const wk = Array(7).fill(0);
+  list.forEach(e => { const [y, m, d] = e.date.split('-').map(Number); wk[new Date(y, m - 1, d).getDay()] += Number(e.amount || 0); });
+  return wk;
+}
+
+// 한눈에 보기: 계산한 숫자로만 문장을 만든다
+function insightBlock(lines) {
+  return h('section', { class: 'rp-block rp-insight' }, h('h2', null, '한눈에 보기'),
+    h('ul', { class: 'rp-insights' }, lines.map(t => h('li', null, t))));
+}
+
+function expenseInsights({ cur, prev, total, prevTotal, budget, days, month }) {
+  if (!cur.length) return [`${monthNo(month)}월에는 아직 지출 기록이 없습니다.`];
+  const out = [];
+  if (prevTotal) { const p = pctOf(total - prevTotal, prevTotal); out.push(`지출이 전월보다 ${Math.abs(p)}% ${p > 0 ? '늘었습니다' : '줄었습니다'}`); }
+  const cats = byCat(cur);
+  out.push(`가장 많이 쓴 항목은 ${cats[0].name}(${pctOf(cats[0].v, total)}%)입니다`);
+  const pm = new Map(byCat(prev).map(r => [r.name, r.v]));
+  const jump = cats.map(c => ({ name: c.name, d: c.v - (pm.get(c.name) || 0) })).filter(x => x.d >= 10000).sort((a, b) => b.d - a.d)[0];
+  if (jump) out.push(`${jump.name}은(는) 전월보다 ${won(jump.d)} 늘었습니다`);
+  const wk = weekTotals(cur);
+  const top = wk.indexOf(Math.max(...wk));
+  out.push(`${WD[top]}요일에 가장 많이 썼습니다(${pctOf(wk[top], total)}%)`);
+  const big = cur.filter(e => Number(e.amount) >= 50000);
+  if (big.length) out.push(`5만 원 이상 큰 지출이 ${big.length}건, 합계 ${won(sumOf(big))}입니다`);
+  if (month === today().slice(0, 7)) {
+    const fc = Math.round(total / days * daysIn(month));
+    out.push(`지금 속도면 이번 달 지출은 약 ${won(fc)}입니다`);
+    if (budget) {
+      const left = budget - total, rem = daysIn(month) - days;
+      out.push(left >= 0 ? `예산이 ${won(left)} 남았습니다${rem > 0 ? `. 남은 ${rem}일 동안 하루 ${won(Math.floor(left / rem))} 이내면 맞습니다` : ''}` : `예산을 ${won(-left)} 넘었습니다`);
+    }
+  } else if (budget) out.push(`예산 ${won(budget)} 대비 ${pctOf(total, budget)}%를 썼습니다`);
+  return out;
+}
+
+function incomeInsights({ cur, prev, total, prevTotal, all, months }) {
+  if (!cur.length) return ['이번 달에는 아직 수입 기록이 없습니다.'];
+  const out = [];
+  if (prevTotal) { const p = pctOf(total - prevTotal, prevTotal); out.push(`수입이 전월보다 ${Math.abs(p)}% ${p > 0 ? '늘었습니다' : '줄었습니다'}`); }
+  const cats = byCat(cur);
+  out.push(`가장 큰 수입원은 ${cats[0].name}(${pctOf(cats[0].v, total)}%)입니다`);
+  const incs = all.filter(e => e.kind === 'in');
+  const last3 = months.slice(-3);
+  const fixed = [...new Set(incs.map(e => e.cat || '미분류'))]
+    .filter(c => last3.filter(mm => incs.some(e => (e.cat || '미분류') === c && e.date.startsWith(mm))).length >= 2);
+  if (fixed.length) out.push(`${fixed.join(', ')}은(는) 최근 3개월 중 두 달 이상 들어왔습니다. 고정 수입으로 보입니다`);
+  return out;
+}
+
+function flowInsights(rows, range) {
+  const rated = rows.filter(r => r.rate != null);
+  if (!rated.length) return ['수입 기록이 없어 남은 비율을 계산하지 못했습니다.'];
+  const out = [];
+  const best = [...rated].sort((a, b) => b.rate - a.rate)[0];
+  const worst = [...rated].sort((a, b) => a.rate - b.rate)[0];
+  out.push(`남은 비율이 가장 높은 달은 ${monthNo(best.mm)}월(${best.rate}%), 가장 낮은 달은 ${monthNo(worst.mm)}월(${worst.rate}%)입니다`);
+  out.push(`최근 ${range}개월 동안 남은 돈을 합치면 ${won(rows.reduce((s, r) => s + r.rest, 0))}입니다`);
+  const over = rows.filter(r => r.i && r.o > r.i).length;
+  if (over) out.push(`${over}개월은 지출이 수입보다 많았습니다`);
+  return out;
+}
+
+// 날짜별 지출 달력 (진할수록 많이 쓴 날)
+function heatmap(out, month) {
+  const [y, m] = month.split('-').map(Number);
+  const first = new Date(y, m - 1, 1).getDay(), n = daysIn(month);
+  const per = Array(n + 1).fill(0);
+  out.forEach(e => { per[Number(e.date.slice(8, 10))] += Number(e.amount || 0); });
+  const max = Math.max(1, ...per);
+  const cells = [];
+  for (let i = 0; i < first; i++) cells.push(h('span', { class: 'rp-hm blank' }));
+  for (let d = 1; d <= n; d++) {
+    const v = per[d];
+    const lv = v ? Math.min(4, Math.ceil(v / max * 4)) : 0;
+    cells.push(h('span', { class: 'rp-hm lv' + lv, title: `${m}월 ${d}일 ${won(v)}` }, h('b', null, String(d)), v ? h('i', null, short(v)) : null));
+  }
+  return h('section', { class: 'rp-block' }, h('h2', null, '날짜별 지출'),
+    h('div', { class: 'rp-hmgrid' }, WD.map(w => h('span', { class: 'rp-hmh' }, w)), cells),
+    h('p', { class: 'rp-note muted' }, '진할수록 그날 많이 쓴 날입니다.'));
+}
+
+// 항목별 최근 흐름: 막대 6칸(마지막 칸이 이번 달)
+function catTrend(all, kind, cur, months) {
+  const top = byCat(cur).slice(0, 6);
+  if (!top.length) return null;
+  const series = name => months.map(mm => sumOf(all.filter(e => e.kind === kind && e.date.startsWith(mm) && (e.cat || '미분류') === name)));
+  return h('section', { class: 'rp-block' }, h('h2', null, `항목별 최근 ${months.length}개월 흐름`),
+    h('table', { class: 'data rp-table' },
+      h('thead', null, h('tr', null, h('th', null, '항목'), h('th', null, '흐름'), h('th', { class: 'num' }, '이번 달'), h('th', { class: 'num' }, '전월'))),
+      h('tbody', null, top.map(c => {
+        const vals = series(c.name), mx = Math.max(1, ...vals), p = vals[vals.length - 2] || 0;
+        return h('tr', null, h('td', null, c.name),
+          h('td', null, h('div', { class: 'rp-spark' }, vals.map((v, i) => h('i', { class: i === vals.length - 1 ? 'cur' : '', style: { height: v ? Math.max(8, v / mx * 100) + '%' : '2px' }, title: `${months[i]} ${won(v)}` })))),
+          h('td', { class: 'num' }, won(c.v)), h('td', { class: 'num muted' }, won(p)));
+      }))));
+}
+
 function expenseReport({ all, month, budget, months, range }) {
   const prevM = shiftYm(month, -1);
   const cur = all.filter(e => e.date.startsWith(month) && e.kind === 'out');
@@ -115,6 +214,7 @@ function expenseReport({ all, month, budget, months, range }) {
       budget
         ? kpi('예산 사용', used + '%', `${won(budget)} 중 ${budget >= total ? won(budget - total) + ' 남음' : won(total - budget) + ' 초과'}`, used > 100 ? 'warn' : '')
         : kpi('예산', '미설정', '가계부 화면의 ‘예산 설정’에서 정할 수 있어요')),
+    insightBlock(expenseInsights({ cur, prev, total, prevTotal, budget, days, month })),
     n ? shareBlock('항목별 지출 비율', byCat(cur), total, prevMap) : h('section', { class: 'rp-block' }, h('h2', null, '항목별 지출 비율'), h('p', { class: 'muted' }, '이번 달 지출이 없습니다.')),
     h('section', { class: 'rp-block' }, h('h2', null, `최근 ${range}개월 지출 추이`), columns(trend, month, '#E63329'),
       h('p', { class: 'rp-note muted' }, `최근 ${range}개월 중 기록이 있는 달의 평균 ${won(avg)}`)),
@@ -122,6 +222,8 @@ function expenseReport({ all, month, budget, months, range }) {
       rankBlock('많이 쓴 곳 TOP 5', merchants, r => ({ label: r.name, sub: `${r.n}번` })),
       rankBlock('큰 지출 TOP 5', largest, e => ({ label: (e.memo || '').trim() || e.cat, sub: `${e.date.slice(5)} · ${e.cat}` }))),
     n ? weekdayBlock(cur) : null,
+    n ? heatmap(cur, month) : null,
+    n ? catTrend(all, 'out', cur, months) : null,
   ];
 }
 
@@ -143,6 +245,7 @@ function incomeReport({ all, month, months, range }) {
       kpi('이번 달 수입', won(total), signed(total - prevTotal, false)),
       kpi('수입 건수', cur.length + '건', cur.length ? `건당 평균 ${won(Math.round(total / cur.length))}` : '기록 없음'),
       kpi('남은 비율', total ? pctOf(rest, total) + '%' : '-', total ? `수입 ${won(total)} − 지출 ${won(spend)} = ${won(rest)}` : '수입 기록이 없어요', rest < 0 ? 'warn' : '')),
+    insightBlock(incomeInsights({ cur, prev, total, prevTotal, all, months })),
     cur.length ? shareBlock('항목별 수입 비율', byCat(cur), total, prevMap) : h('section', { class: 'rp-block' }, h('h2', null, '항목별 수입 비율'), h('p', { class: 'muted' }, '이번 달 수입이 없습니다.')),
     h('section', { class: 'rp-block' }, h('h2', null, `최근 ${range}개월 수입 추이`), columns(trend, month, '#1F4FD6'),
       h('p', { class: 'rp-note muted' }, `최근 ${range}개월 중 수입이 있는 달의 평균 ${won(avg)}`)),
@@ -150,6 +253,7 @@ function incomeReport({ all, month, months, range }) {
       list.length ? h('table', { class: 'data' },
         h('thead', null, h('tr', null, h('th', null, '날짜'), h('th', null, '항목'), h('th', null, '메모'), h('th', { class: 'num' }, '금액'))),
         h('tbody', null, list.map(e => h('tr', null, h('td', null, e.date.slice(5)), h('td', null, e.cat), h('td', { class: 'muted' }, e.memo || ''), h('td', { class: 'num' }, '+' + won(e.amount)))))) : h('p', { class: 'muted' }, '이번 달 수입이 없습니다.')),
+    cur.length ? catTrend(all, 'in', cur, months) : null,
   ];
 }
 
@@ -177,6 +281,7 @@ function flowReport({ all, month, months, range }) {
           h('i', { style: { height: r.i ? Math.max(4, r.i / max * 100) + '%' : '0', background: '#1F4FD6' } }),
           h('i', { style: { height: r.o ? Math.max(4, r.o / max * 100) + '%' : '0', background: '#E63329' } })),
         h('b', null, monthNo(r.mm) + '월'))))),
+    insightBlock(flowInsights(rows, range)),
     h('section', { class: 'rp-block' }, h('h2', null, '월별 표'),
       h('table', { class: 'data rp-table' },
         h('thead', null, h('tr', null, h('th', null, '월'), h('th', { class: 'num' }, '수입'), h('th', { class: 'num' }, '지출'), h('th', { class: 'num' }, '남은 돈'), h('th', { class: 'num' }, '남은 비율'))),
